@@ -1,0 +1,90 @@
+{
+  "about": "Open Solana positions of ranked PNL traders, as PNL's public traders feed read them (https://pnl.meme/api/network/traders): tokens held, the position's value and the profit on the coin at readAt. priceAtReadUsd is CoinGecko's price at that moment (the close of its 5-minute candle). Built by apps/coin-page/build-trades.ts.",
+  "feedReadAt": "2026-12-08T22:22:28.800Z",
+  "positions": [
+    {
+      "id": "pointfarmcap-zcat",
+      "handle": "pointfarmcap",
+      "rank": 2,
+      "board": "FOMO",
+      "face": "pointfarmcap.jpg",
+      "coin": "ZCAT",
+      "mint": "HcRLc9VDgjLeK154xDawfb1dmVJ98DoSqcwTHGqiDeJR",
+      "tokens": 1676059.058284812,
+      "readAt": "2026-12-08T19:19:16.788Z",
+      "valueUsdAtRead": 27861,
+      "pnlUsdAtRead": -1453.61,
+      "priceAtReadUsd": 0.01669341550740234
+    },
+    {
+      "id": "thepumponomics-neet",
+      "handle": "ThePumponomics",
+      "rank": 3,
+      "board": "FOMO",
+      "face": "thepumponomics.jpg",
+      "coin": "neet",
+      "mint": "Ce2gx9KGXJ6C9Mp5b5x1sn9Mg87JwEbrQby4Zqo3pump",
+      "tokens": 1496906.419859,
+      "readAt": "2026-12-08T19:19:16.788Z",
+      "valueUsdAtRead": 30312.14,
+      "pnlUsdAtRead": 3325.64,
+      "priceAtReadUsd": 0.02023048401682968
+    },
+    {
+      "id": "tibbiracer-etchy",
+      "handle": "tibbiracer",
+      "rank": 8,
+      "board": "FOMO",
+      "face": "tibbiracer.jpg",
+      "coin": "ETCHY",
+      "mint": "GM8EysYT8NRSsoULdeYShbRsUdhoUoiB9EN4eW3YETCH",
+      "tokens": 31432771.20865,
+      "readAt": "2026-12-08T19:19:57.199Z",
+      "valueUsdAtRead": 107353.58,
+      "pnlUsdAtRead": 103163.96,
+      "priceAtReadUsd": 0.0033822303940281846
+    },
+    {
+      "id": "xbtdln-opcat",
+      "handle": "xbtDLN",
+      "rank": 11,
+      "board": "FOMO",
+      "face": "xbtdln.jpg",
+      "coin": "OPCAT",
+      "mint": "BJL6UgRceGFc5JVtX7EPrVQdCbertqNtyVdAFWyHETCH",
+      "tokens": 5847873.610354,
+      "readAt": "2026-12-08T19:19:16.788Z",
+      "valueUsdAtRead": 5745.29,
+      "pnlUsdAtRead": 5590.37,
+      "priceAtReadUsd": 0.0009723604466163616
+    },
+    {
+      "id": "rzdxbt-timmy",
+      "handle": "RZDxbt",
+      "rank": 22,
+      "board": "FOMO",
+      "face": "rzdxbt.jpg",
+      "coin": "timmy",
+      "mint": "TiMSdJrkVwUpeEWJpuqRvHt4wVS7uH77LbNPGGVJXNw",
+      "tokens": 31967613.195949,
+      "readAt": "2026-12-08T19:19:16.788Z",
+      "valueUsdAtRead": 4934.35,
+      "pnlUsdAtRead": -4337.62,
+      "priceAtReadUsd": 0.00015404195066013316
+    },
+    {
+      "id": "0xht-paid",
+      "handle": "0xHT",
+      "rank": 25,
+      "board": "FOMO",
+      "face": "0xht.jpg",
+      "coin": "PAID",
+      "mint": "98kfF7rmsg1QDUEoCqNE7g7M1FdrTt92TEp2CLzypump",
+      "tokens": 17464246.272019,
+      "readAt": "2026-12-08T19:19:16.788Z",
+      "valueUsdAtRead": 20548.27,
+      "pnlUsdAtRead": -24034,
+      "priceAtReadUsd": 0.0011804710728650339
+    }
+  ]
+}

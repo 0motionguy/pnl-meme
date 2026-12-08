@@ -12,7 +12,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p packages/market-core && tsc --noEmit -p examples && tsc --noEmit -p apps/coin-page",
     "example": "node --env-file-if-exists=.env examples/quote-and-candles.ts",
-    "coin-page": "node --env-file-if-exists=.env apps/coin-page/server.ts"
+    "coin-page": "node --env-file-if-exists=.env apps/coin-page/server.ts",
+    "positions": "node --env-file-if-exists=.env apps/coin-page/build-trades.ts"
   },
   "devDependencies": {
     "@types/node": "24.13.3",

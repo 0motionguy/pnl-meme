@@ -1,0 +1,10 @@
+{
+  // The coin page on Cloudflare: public/ as static assets, /api/* through worker.ts.
+  // The CoinGecko key is a secret: npx wrangler secret put COINGECKO_API_KEY --config apps/coin-page/wrangler.jsonc
+  "name": "pnl-meme-coin-page",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "vars": { "COINGECKO_PLAN": "demo" },
+  "observability": { "enabled": true }
+}

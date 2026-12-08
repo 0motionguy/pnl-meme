@@ -1,9 +1,0 @@
-{
-  "about": "Four real Solana buys from PNL's leaderboard, published with their traders' public handles (the same four trades as the PNL Social cases). entryCapUsd is the coin's market cap at the buy, in CoinGecko's terms. rank is the trader's place on the named PNL board (FOMO or PUMP) when the trade was read. openedAt is the buy's time in ms when it is known, else null.",
-  "trades": [
-    { "id": "tvmx-job", "handle": "tvmx", "rank": 4, "board": "FOMO", "coin": "JOB", "mint": "9Pq7aLAbhDG2tTnS22cm6kuysZVcZpLFE368HWuypump", "side": "buy", "sizeUsd": 5596.15, "entryCapUsd": 3135792.28, "openedAt": 1796151845000, "face": "tvmx.webp" },
-    { "id": "midmighty-si", "handle": "midmighty", "rank": 7, "board": "FOMO", "coin": "SI", "mint": "DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP", "side": "buy", "sizeUsd": 177545.91, "entryCapUsd": 6850399.23, "openedAt": 1795886585000, "face": "midmighty.webp" },
-    { "id": "niuniu255431-claudia", "handle": "niuniu255431", "rank": 23, "board": "FOMO", "coin": "CLAUDIA", "mint": "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM", "side": "buy", "sizeUsd": 81668.71, "entryCapUsd": 3518121.9, "openedAt": null, "face": "niuniu255431.webp" },
-    { "id": "aurelius-stonk", "handle": "Aurelius", "rank": 3, "board": "PUMP", "coin": "STONK", "mint": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx", "side": "buy", "sizeUsd": 419353.47, "entryCapUsd": 33470223.76, "openedAt": null, "face": "aurelius.webp" }
-  ]
-}
