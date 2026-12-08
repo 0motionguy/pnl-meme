@@ -4,6 +4,9 @@
  *
  *   COINGECKO_API_KEY=CG-... COINGECKO_PLAN=demo node apps/coin-page/server.ts
  *
+ * Above it, the traders board: four real buys from PNL's leaderboard, each marked to now by CoinGecko. Pick one and the
+ * page opens its coin, draws the trader's entry on the chart and turns the ticket into a copy of that buy.
+ *
  * What it shows is what pnl.meme's coin page shows: price, market cap, liquidity, 24 h flow, hourly candles, and a
  * ticket of 0.1 / 0.5 / 1 / 5 SOL that tells you, before you press anything, what that size buys or sells right now
  * (Jupiter's route quote, keyless). Signing and sending the swap happen on pnl.meme with your own wallet: the ticket's
@@ -48,13 +51,43 @@ async function decimalsOf(mint: string): Promise<number | null> {
   } catch { return null; }
 }
 
-/** The coin's page data: one quote and the last 72 hourly candles, both through the market core */
-async function coin(mint: string) {
+/** The chart's two frames: three days of hourly candles, or fifteen days of four-hour candles */
+const FRAMES = { "1h": 72, "4h": 90 } as const;
+type Frame = keyof typeof FRAMES;
+
+/** The coin's page data: one quote and the frame's candles, both through the market core */
+async function coin(mint: string, frame: Frame) {
   const [quotes, series] = await Promise.all([
     core.quote("sol", [mint, SOL]),
-    core.candles({ chain: "sol", address: mint }, "1h", { limit: 72 }),
+    core.candles({ chain: "sol", address: mint }, frame, { limit: FRAMES[frame] }),
   ]);
   return { quote: quotes.get(mint) ?? null, solUsd: quotes.get(SOL)?.priceUsd ?? null, candles: series.candles, status: series.status, asOf: series.asOf };
+}
+
+type Trade = { id: string; handle: string; rank: number; coin: string; mint: string; side: "buy"; sizeUsd: number; entryCapUsd: number; openedAt: number | null; face: string };
+const TRADES = (JSON.parse(await readFile(new URL("trades.json", here), "utf8")) as { trades: Trade[] }).trades;
+const FACES = new Set(TRADES.map((t) => t.face));
+
+/**
+ * The traders board: each trade marked to now by CoinGecko. A coin's supply is its market cap over its price, so the
+ * buy's market cap gives the buy's price, and the move since is the cap now over the cap then. One batch request.
+ */
+async function traders() {
+  const quotes = await core.quote("sol", TRADES.map((t) => t.mint));
+  return TRADES.map((t) => {
+    const q = quotes.get(t.mint);
+    const capNow = q?.marketCapUsd ?? null, priceNow = q?.priceUsd ?? null;
+    const move = capNow && t.entryCapUsd ? capNow / t.entryCapUsd - 1 : null;
+    return {
+      ...t,
+      coinImage: q?.imageUrl ?? null,
+      capNowUsd: capNow,
+      entryPriceUsd: priceNow && capNow ? (priceNow * t.entryCapUsd) / capNow : null,
+      priceNowUsd: priceNow,
+      pnlPct: move === null ? null : move * 100,
+      pnlUsd: move === null ? null : t.sizeUsd * move,
+    };
+  }).sort((a, b) => (b.pnlPct ?? -Infinity) - (a.pnlPct ?? -Infinity));
 }
 
 /**
@@ -90,11 +123,14 @@ createServer(async (req, res) => {
     if (req.method !== "GET") return send(res, 405, { error: "GET only" });
     if (url.pathname === "/") return send(res, 200, await readFile(new URL("page.html", here)), "text/html; charset=utf-8");
     if (url.pathname === "/logo.png") return send(res, 200, await readFile(new URL("../../assets/pnl-badge.png", here)), "image/png");
+    const face = /^\/faces\/([a-z0-9]+\.webp)$/i.exec(url.pathname)?.[1];
+    if (face) return FACES.has(face) ? send(res, 200, await readFile(new URL(`faces/${face}`, here)), "image/webp") : send(res, 404, { error: "not found" });
+    if (url.pathname === "/api/traders") return send(res, 200, await traders());
     const m = /^\/api\/(coin|ticket)\/([^/]+)$/.exec(url.pathname);
     if (!m) return send(res, 404, { error: "not found" });
     const mint = decodeURIComponent(m[2]!);
     if (!isSolanaAddress(mint)) return send(res, 400, { error: "not a Solana mint address" });
-    if (m[1] === "coin") return send(res, 200, await coin(mint));
+    if (m[1] === "coin") return send(res, 200, await coin(mint, url.searchParams.get("tf") === "4h" ? "4h" : "1h"));
     const side = url.searchParams.get("side"), sol = url.searchParams.get("sol") ?? "";
     if ((side !== "buy" && side !== "sell") || !SIZES.has(sol)) return send(res, 400, { error: "side is buy or sell; sol is 0.1, 0.5, 1 or 5" });
     return send(res, 200, await ticket(mint, side, sol));

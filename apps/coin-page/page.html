@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#000000" />
-<title>PNL coin page · CoinGecko on Solana</title>
+<title>PNL · trade the traders</title>
 <link rel="icon" href="/logo.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,36 +12,65 @@
 <style>
   :root {
     --bg: #000; --panel: #0d0d10; --panel-2: #17171b; --line: #2a2a30; --line-2: #3a3a42;
-    --text: #f4f4f5; --dim: #9a9aa3; --faint: #5d5d66;
-    --up: #22c55e; --down: #f2553d; --sol: #9945ff; --blue: #0b2a7a; --red: #d6001c;
+    --text: #f4f4f5; --dim: #9a9aa3; --faint: #6b6b74;
+    --up: #22c55e; --down: #f2553d; --gold: #f5c518; --blue: #0b2a7a; --red: #d6001c; --split: 64%;
     --display: "Anton", "Impact", sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
   }
   * { box-sizing: border-box; }
   html { -webkit-tap-highlight-color: transparent; }
   body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 Inter, system-ui, sans-serif; }
   button, a { touch-action: manipulation; }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   .wrap { max-width: 1320px; margin: 0 auto; padding: 16px 20px 40px; }
 
   header.top { display: flex; align-items: center; gap: 14px; padding: 6px 0 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
   header.top img { height: 30px; display: block; }
   .crumb { font-family: var(--display); font-size: 20px; letter-spacing: .02em; }
   .crumb small { color: var(--dim); font-family: Inter, sans-serif; font-size: 13px; margin-left: 8px; letter-spacing: 0; }
-  .pick { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .pick input { width: 330px; max-width: 70vw; background: var(--panel-2); color: var(--text); border: 1px solid var(--line-2); border-radius: 10px; padding: 9px 12px; font: 13px var(--mono); }
-  .pick input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-  .chip { background: transparent; color: var(--dim); border: 1px solid var(--line-2); border-radius: 999px; padding: 6px 11px; font: 600 12px Inter, sans-serif; cursor: pointer; }
-  .chip[aria-pressed="true"] { background: #fff; color: #000; border-color: #fff; }
+  .pick { margin-left: auto; }
+  .pick input { width: 330px; max-width: 86vw; background: var(--panel-2); color: var(--text); border: 1px solid var(--line-2); border-radius: 10px; padding: 9px 12px; font: 13px var(--mono); }
 
-  main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 22px; margin-top: 22px; }
-  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+  /* the traders board */
+  .board-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 22px 0 12px; flex-wrap: wrap; }
+  .board-head h2 { margin: 0; font: italic 400 26px/1 var(--display); letter-spacing: .02em; }
+  .board-head span { color: var(--dim); font-size: 13px; }
+  .board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.15fr); gap: 12px; }
+  .trader { text-align: left; color: inherit; font: inherit; background: var(--panel); border: 1px solid var(--line-2); border-radius: 18px; padding: 14px; cursor: pointer; display: grid; gap: 10px; min-width: 0; transition: border-color .12s, background .12s, transform .1s; }
+  .trader:active { transform: scale(.985); }
+  .trader[aria-pressed="true"] { border-color: #fff; background: #131318; }
+  @media (hover: hover) and (pointer: fine) { .trader:hover { border-color: #6a6a74; } }
+  .who { display: flex; gap: 10px; align-items: center; min-width: 0; }
+  .who img { width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; object-fit: cover; background: var(--panel-2); }
+  .who b { display: block; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .who small { color: var(--dim); font: 600 11px var(--mono); letter-spacing: .08em; }
+  .bought { display: flex; align-items: center; gap: 6px; color: var(--dim); font-size: 13px; white-space: nowrap; overflow: hidden; }
+  .bought img { width: 18px; height: 18px; border-radius: 5px; flex-shrink: 0; }
+  .bought b { color: var(--text); font-weight: 600; }
+  .pnl { font: 400 30px/1 var(--display); font-variant-numeric: tabular-nums; }
+  .pnl small { display: block; font: 500 12px Inter, sans-serif; color: var(--dim); margin-top: 6px; }
+  .predict { background: linear-gradient(135deg, #15121f, #0d0d10 60%); border: 1px solid #3b2f5c; border-radius: 18px; padding: 14px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+  .predict label { font: 600 11px var(--mono); letter-spacing: .12em; color: #b9a3ff; }
+  .predict h3 { margin: 0; font: italic 400 22px/1.05 var(--display); letter-spacing: .01em; }
+  .vs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
+  .vs div { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+  .vs img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+  .vs span { font: 600 12px Inter, sans-serif; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vs em { font: 400 14px var(--display); font-style: normal; }
+  .vs i { color: var(--faint); font: italic 400 16px var(--display); }
+  .predict a { color: #d9ccff; font: 700 12px Inter, sans-serif; letter-spacing: .06em; text-decoration: none; }
 
-  .window { position: relative; border-radius: 22px; padding: 3px; background: linear-gradient(90deg, var(--blue) 0 66%, var(--red) 66% 100%); }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 22px; margin-top: 18px; }
+
+  .window { align-self: start; position: relative; border-radius: 22px; padding: 3px; background: linear-gradient(90deg, var(--blue) 0 var(--split), var(--red) var(--split) 100%); }
   .window-in { background: #000; border-radius: 19px; overflow: hidden; }
   .coin { display: flex; gap: 16px; align-items: center; padding: 22px 24px 18px; }
-  .coin img { width: 64px; height: 64px; border-radius: 16px; flex-shrink: 0; background: var(--panel-2); object-fit: cover; }
+  .coin > img { width: 64px; height: 64px; border-radius: 16px; flex-shrink: 0; background: var(--panel-2); object-fit: cover; }
   .coin h1 { margin: 0; font: 400 44px/1 var(--display); letter-spacing: .01em; }
   .coin .sub { color: var(--dim); font-size: 14px; margin-top: 6px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .ca { font: 12px var(--mono); color: var(--dim); border: 1px solid var(--line-2); border-radius: 8px; padding: 3px 8px; background: none; cursor: pointer; }
+  .frames { margin-left: auto; display: flex; gap: 4px; background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 10px; padding: 3px; align-self: flex-start; }
+  .frames button { border: 0; background: none; color: var(--dim); font: 600 12px var(--mono); padding: 5px 10px; border-radius: 7px; cursor: pointer; }
+  .frames button[aria-pressed="true"] { background: #fff; color: #000; }
   .stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .stat { padding: 14px 20px; border-left: 1px solid var(--line); min-width: 0; }
   .stat:first-child { border-left: 0; }
@@ -51,24 +80,31 @@
 
   .chart { position: relative; height: 420px; margin: 8px 0 0; }
   .chart canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .tip { position: absolute; top: 12px; left: 20px; font: 12px var(--mono); color: var(--dim); pointer-events: none; white-space: nowrap; }
+  .tip { position: absolute; top: 12px; left: 20px; right: 20px; font: 12px var(--mono); color: var(--dim); pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tip b { color: var(--text); font-weight: 600; }
-  .chart .empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--dim); }
-  .strip { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 12px 22px; background: linear-gradient(90deg, var(--blue) 0 62%, var(--red) 62% 100%); font: 600 12px var(--mono); letter-spacing: .06em; }
-  .strip img { height: 22px; display: block; }
+  .strip { display: flex; gap: 12px; align-items: center; padding: 12px 22px; background: linear-gradient(90deg, var(--blue) 0 var(--split), var(--red) var(--split) 100%); font: 600 12px var(--mono); letter-spacing: .06em; }
+  .strip img { height: 22px; display: block; flex-shrink: 0; }
+  .strip span { max-width: calc(var(--split) - 70px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   .ticket { background: var(--panel); border: 1px solid var(--line-2); border-radius: 22px; padding: 22px; align-self: start; position: sticky; top: 16px; }
-  .ticket h2 { margin: 0; font: italic 400 28px/1 var(--display); letter-spacing: .02em; display: flex; justify-content: space-between; align-items: center; }
-  .ticket h2 span { font: 600 15px Inter, sans-serif; font-style: normal; display: flex; gap: 8px; align-items: center; }
-  .ticket h2 img { width: 26px; height: 26px; border-radius: 8px; }
-  .sizes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 18px 0 12px; }
+  .ticket h2 { margin: 0; font: italic 400 28px/1 var(--display); letter-spacing: .02em; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .ticket h2 > span { font: 600 15px Inter, sans-serif; font-style: normal; display: flex; gap: 8px; align-items: center; min-width: 0; }
+  .ticket h2 img { width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0; }
+  .copying { display: none; align-items: center; gap: 10px; margin-top: 14px; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--panel-2); font-size: 13px; }
+  .copying.on { display: flex; }
+  .copying img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+  .copying div { min-width: 0; flex: 1; }
+  .copying b { display: block; }
+  .copying span { color: var(--dim); }
+  .copying button { border: 1px solid var(--line-2); background: none; color: var(--dim); border-radius: 8px; width: 30px; height: 30px; cursor: pointer; flex-shrink: 0; font-size: 14px; }
+  .sizes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 16px 0 12px; }
   .size { display: flex; gap: 6px; align-items: center; justify-content: center; height: 46px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--panel-2); color: var(--text); font: 700 17px Inter, sans-serif; cursor: pointer; transform: skewX(-8deg); transition: background .12s, color .12s, transform .1s; }
-  .size > * { transform: skewX(8deg); }
+  .size > * { transform: skewX(8deg); display: flex; gap: 6px; align-items: center; }
   .size[aria-pressed="true"] { background: #e9e9ec; color: #000; }
   .size:active { transform: skewX(-8deg) scale(.97); }
   .sol { width: 15px; height: 13px; flex-shrink: 0; }
   .sides { display: grid; grid-template-columns: 1fr 1fr; height: 58px; border-radius: 16px; overflow: hidden; background: var(--panel-2); border: 1px solid var(--line-2); }
-  .side { border: 0; background: transparent; font: italic 700 18px Inter, sans-serif; letter-spacing: .06em; cursor: pointer; color: var(--dim); transition: background .12s, color .12s; }
+  .side { border: 0; background: transparent; font: italic 700 18px Inter, sans-serif; letter-spacing: .06em; cursor: pointer; color: var(--dim); transition: background .12s, color .12s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 8px; }
   .side.buy[aria-pressed="true"] { background: var(--up); color: #04140a; clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%); }
   .side.sell[aria-pressed="true"] { background: var(--down); color: #1b0400; clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%); }
   .side.sell { color: var(--down); }
@@ -86,15 +122,30 @@
   footer { margin-top: 28px; color: var(--faint); font-size: 12px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   footer a { color: var(--dim); }
   .skeleton { color: var(--faint); }
+
+  @media (max-width: 1180px) {
+    .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .predict { grid-column: span 2; }
+  }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } .ticket { position: static; } }
   @media (max-width: 680px) {
+    .board { grid-template-columns: repeat(5, 78%); overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding-bottom: 6px; }
+    .trader, .predict { scroll-snap-align: start; }
+    .crumb small { display: none; }
+    .pick { margin-left: 0; width: 100%; }
+    .pick input { width: 100%; max-width: none; }
+    .frames { margin-left: 80px; }
+    .predict { grid-column: auto; }
+    .coin { flex-wrap: wrap; }
     .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .stat:nth-child(3) { border-left: 0; }
     .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
     .stat:last-child { grid-column: span 2; border-left: 0; }
     .chart { height: 340px; }
-    .tip { white-space: normal; right: 16px; left: 16px; line-height: 1.6; }
+    .tip { white-space: normal; line-height: 1.6; }
     .strip { font-size: 10px; padding: 12px 16px; }
   }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
@@ -107,12 +158,17 @@
 <div class="wrap">
   <header class="top">
     <img src="/logo.png" alt="PNL" />
-    <div class="crumb">COIN PAGE <small>market by CoinGecko · Solana</small></div>
+    <div class="crumb">TRADE THE TRADERS <small>markets by CoinGecko · Solana</small></div>
     <form class="pick" id="pick" autocomplete="off">
-      <input id="mint" name="mint" aria-label="Solana mint address" placeholder="Paste a Solana mint address" spellcheck="false" />
-      <div id="chips" role="group" aria-label="Example coins"></div>
+      <input id="mint" name="mint" aria-label="Open any Solana coin by its mint address" placeholder="Or paste any Solana mint address" spellcheck="false" />
     </form>
   </header>
+
+  <div class="board-head">
+    <h2>WHO'S WINNING</h2>
+    <span id="boardnote">Real buys from PNL's leaderboard, marked to now by CoinGecko. Pick one to copy it.</span>
+  </div>
+  <section class="board" id="board" aria-label="Traders"></section>
 
   <main>
     <section class="window" aria-label="Coin">
@@ -123,6 +179,9 @@
             <h1 id="sym" class="skeleton">$—</h1>
             <div class="sub"><span id="name">Loading the market…</span><button class="ca" id="ca" type="button" title="Copy the mint address">CA —</button></div>
           </div>
+          <div class="frames" role="group" aria-label="Candle size">
+            <button type="button" data-tf="1h">1H</button><button type="button" data-tf="4h">4H</button>
+          </div>
         </div>
         <div class="stats">
           <div class="stat"><label>PRICE</label><b id="price">—</b></div>
@@ -132,25 +191,30 @@
           <div class="stat"><label>24H VOL</label><b id="vol">—</b></div>
         </div>
         <div class="chart" id="chart">
-          <canvas id="cv" role="img" aria-label="Hourly price candles"></canvas>
+          <canvas id="cv" role="img" aria-label="Price candles"></canvas>
           <div class="tip" id="tip"></div>
         </div>
         <div class="strip">
           <img src="/logo.png" alt="" />
-          <span id="asof">72 × 1H CANDLES · COINGECKO ON-CHAIN</span>
+          <span id="asof">COINGECKO ON-CHAIN</span>
         </div>
       </div>
     </section>
 
     <aside class="ticket" aria-label="Trade ticket">
-      <h2>TRADE <span><img id="timg" alt="" /><span id="tsym">$—</span></span></h2>
+      <h2><span style="font:inherit;font-style:inherit" id="thead">TRADE</span><span><img id="timg" alt="" /><span id="tsym">$—</span></span></h2>
+      <div class="copying" id="copying">
+        <img id="cface" alt="" />
+        <div><b id="cwho"></b><span id="cwhat"></span></div>
+        <button type="button" id="uncopy" aria-label="Stop copying">✕</button>
+      </div>
       <div class="sizes" role="group" aria-label="Size in SOL" id="sizes"></div>
       <div class="sides" role="group" aria-label="Side">
         <button class="side buy" id="buy" type="button" aria-pressed="true">BUY</button>
         <button class="side sell" id="sell" type="button" aria-pressed="false">SELL</button>
       </div>
       <div class="quote" id="quote" aria-live="polite"></div>
-      <a class="go" id="go" target="_blank" rel="noopener">TRADE ON <img src="/logo.png" alt="PNL" /> ↗</a>
+      <a class="go" id="go" target="_blank" rel="noopener"><span id="golabel">TRADE ON</span> <img src="/logo.png" alt="PNL" /> ↗</a>
       <p class="fine">This page quotes; it never signs. The trade runs on pnl.meme, from the same ticket, with your own Solana wallet.</p>
     </aside>
   </main>
@@ -162,69 +226,101 @@
 </div>
 
 <script type="module">
-const EXAMPLES = [
-  ["JOB", "9Pq7aLAbhDG2tTnS22cm6kuysZVcZpLFE368HWuypump"],
-  ["STONK", "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx"],
-  ["CLAUDIA", "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM"],
-  ["SI", "DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP"],
-];
 const SIZES = ["0.1", "0.5", "1", "5"];
 const $ = (id) => document.getElementById(id);
-const state = { mint: new URLSearchParams(location.search).get("mint") || EXAMPLES[0][1], side: "buy", sol: "0.5", coin: null, seq: 0 };
+const urlMint = new URLSearchParams(location.search).get("mint");
+const state = { mint: urlMint, trader: null, traders: [], side: "buy", sol: "0.5", tf: "1h", coin: null, seq: 0, last: null };
 
+/** Dollars. Small prices keep four significant figures in plain decimals (never exponent notation), trailing zeros kept. */
 const usd = (n, small) => {
   if (n == null || !Number.isFinite(n)) return "—";
-  if (small && n < 1) return "$" + n.toPrecision(4).replace(/0+$/, "");
-  const a = Math.abs(n);
-  if (a >= 1e9) return "$" + (n / 1e9).toFixed(2) + "B";
-  if (a >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
-  if (a >= 1e3) return "$" + (n / 1e3).toFixed(1) + "K";
-  return "$" + n.toFixed(2);
+  const a = Math.abs(n), s = n < 0 ? "-$" : "$";
+  if (small && a < 1) {
+    if (a === 0) return "$0";
+    const dp = Math.min(14, Math.max(2, 3 - Math.floor(Math.log10(a))));
+    return s + a.toFixed(dp);
+  }
+  if (a >= 1e9) return s + (a / 1e9).toFixed(2) + "B";
+  if (a >= 1e6) return s + (a / 1e6).toFixed(2) + "M";
+  if (a >= 1e3) return s + (a / 1e3).toFixed(1) + "K";
+  return s + a.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 };
+const whole = (n) => n == null ? "—" : (n < 0 ? "-$" : "+$") + Math.round(Math.abs(n)).toLocaleString("en-US");
 const qty = (n) => n >= 1e6 ? (n / 1e6).toFixed(2) + "M" : n >= 1e3 ? Math.round(n).toLocaleString("en-US") : n.toPrecision(4);
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const pct = (n) => n == null || !Number.isFinite(n) ? "—" : (n > 0 ? "+" : "") + n.toFixed(2) + "%";
+const tone = (n) => n > 0 ? "up" : n < 0 ? "down" : "";
 const solGlyph = '<svg class="sol" aria-hidden="true"><use href="#sol"/></svg>';
 
-// pickers
-for (const [sym, mint] of EXAMPLES) {
-  const b = document.createElement("button");
-  b.type = "button"; b.className = "chip"; b.textContent = "$" + sym; b.dataset.mint = mint;
-  b.onclick = () => open(mint);
-  $("chips").append(b);
-}
 for (const s of SIZES) {
   const b = document.createElement("button");
   b.type = "button"; b.className = "size"; b.dataset.sol = s;
-  b.innerHTML = `<span style="display:flex;gap:6px;align-items:center">${solGlyph}${s}</span>`;
+  b.innerHTML = `<span>${solGlyph}${s}</span>`;
   b.onclick = () => { state.sol = s; paintTicket(); quote(); };
   $("sizes").append(b);
 }
+for (const b of document.querySelectorAll(".frames button")) b.onclick = () => { state.tf = b.dataset.tf; load(); };
 $("buy").onclick = () => { state.side = "buy"; paintTicket(); quote(); };
 $("sell").onclick = () => { state.side = "sell"; paintTicket(); quote(); };
-$("pick").onsubmit = (e) => { e.preventDefault(); const m = $("mint").value.trim(); if (m) open(m); };
+$("uncopy").onclick = () => { state.trader = null; paintBoard(); paintTicket(); draw(); renderQuote(); };
+$("pick").onsubmit = (e) => { e.preventDefault(); const m = $("mint").value.trim(); if (m) { state.trader = null; open(m); } };
 $("ca").onclick = () => navigator.clipboard?.writeText(state.mint);
 
+const traderOf = () => state.traders.find((t) => t.id === state.trader && t.mint === state.mint) || null;
+
 function open(mint) {
-  state.mint = mint; state.coin = null;
+  state.mint = mint; state.coin = null; state.last = null;
   history.replaceState(null, "", "?mint=" + encodeURIComponent(mint));
-  load(); quote();
+  paintBoard(); load(); quote();
 }
 
-function paintTicket() {
-  for (const b of $("sizes").children) b.setAttribute("aria-pressed", String(b.dataset.sol === state.sol));
-  $("buy").setAttribute("aria-pressed", String(state.side === "buy"));
-  $("sell").setAttribute("aria-pressed", String(state.side === "sell"));
-  for (const b of $("chips").children) b.setAttribute("aria-pressed", String(b.dataset.mint === state.mint));
-  const sym = state.coin?.quote?.symbol || "";
-  $("buy").textContent = sym ? `BUY $${sym}` : "BUY";
-  $("go").href = `https://pnl.meme/t/${encodeURIComponent(sym || "coin")}?mint=${encodeURIComponent(state.mint)}&chain=sol`;
+function pick(t) {
+  state.trader = t.id; state.side = "buy";
+  // A buy from days ago sits off a three-day hourly chart: show fifteen days of four-hour candles for it.
+  state.tf = t.openedAt && Date.now() - t.openedAt > 60 * 3600e3 ? "4h" : "1h";
+  open(t.mint);
 }
 
+// ── the traders board ──
+async function loadBoard() {
+  const r = await fetch("/api/traders");
+  if (!r.ok) { $("boardnote").textContent = "The traders could not be marked just now."; return; }
+  state.traders = await r.json();
+  if (!state.mint && state.traders[0]) { pick(state.traders[0]); return; }
+  paintBoard(); draw(); paintTicket(); renderQuote();
+}
+
+function paintBoard() {
+  const cards = state.traders.map((t) => `
+    <button class="trader" type="button" data-id="${esc(t.id)}" aria-pressed="${t.id === state.trader && t.mint === state.mint}">
+      <div class="who"><img src="/faces/${esc(t.face)}" alt="" /><div style="min-width:0"><b>@${esc(t.handle)}</b><small>#${t.rank} ON PNL</small></div></div>
+      <div class="bought">${t.coinImage ? `<img src="${esc(t.coinImage)}" alt="" />` : ""}<b>$${esc(t.coin)}</b> · BOUGHT <b>${usd(t.sizeUsd)}</b></div>
+      <div class="bought">CAP <b>${usd(t.entryCapUsd)}</b> → <b>${usd(t.capNowUsd)}</b> NOW</div>
+      <div class="pnl ${tone(t.pnlPct)}">${pct(t.pnlPct)}<small>${whole(t.pnlUsd)} if still held</small></div>
+    </button>`).join("");
+  const [a, b] = state.traders;
+  const predict = a && b ? `
+    <div class="predict">
+      <label>PNL PREDICT</label>
+      <h3>WHO MAKES MORE PNL IN THE NEXT 24 HOURS?</h3>
+      <div class="vs">
+        <div><img src="/faces/${esc(a.face)}" alt="" /><span>@${esc(a.handle)}</span><em class="${tone(a.pnlPct)}">${pct(a.pnlPct)}</em></div>
+        <i>VS</i>
+        <div><img src="/faces/${esc(b.face)}" alt="" /><span>@${esc(b.handle)}</span><em class="${tone(b.pnlPct)}">${pct(b.pnlPct)}</em></div>
+      </div>
+      <a href="https://pnl.meme/predict" target="_blank" rel="noopener">CALL IT ON PNL PREDICT ↗</a>
+    </div>` : "";
+  $("board").innerHTML = cards + predict;
+  for (const el of $("board").querySelectorAll(".trader")) el.onclick = () => pick(state.traders.find((t) => t.id === el.dataset.id));
+}
+
+// ── the coin ──
 async function load() {
+  if (!state.mint) return;
+  for (const b of document.querySelectorAll(".frames button")) b.setAttribute("aria-pressed", String(b.dataset.tf === state.tf));
   const seq = ++state.seq;
-  $("name").textContent = "Loading the market…";
-  const r = await fetch(`/api/coin/${encodeURIComponent(state.mint)}`);
+  if (!state.coin) $("name").textContent = "Loading the market…";
+  const r = await fetch(`/api/coin/${encodeURIComponent(state.mint)}?tf=${state.tf}`);
   const d = await r.json();
   if (seq !== state.seq) return;
   if (!r.ok) { $("name").textContent = d.error || "Could not read this coin"; return; }
@@ -233,20 +329,40 @@ async function load() {
   $("sym").textContent = q ? "$" + q.symbol : "$?"; $("sym").classList.remove("skeleton");
   $("tsym").textContent = q ? "$" + q.symbol : "$?";
   $("name").textContent = q ? q.name : "CoinGecko does not know this coin";
-  for (const id of ["img", "timg"]) { $(id).src = q?.imageUrl || "/logo.png"; }
+  for (const id of ["img", "timg"]) $(id).src = q?.imageUrl || "/logo.png";
   $("ca").textContent = "CA " + state.mint.slice(0, 6) + "…" + state.mint.slice(-6);
   $("price").textContent = usd(q?.priceUsd, true);
-  const c = q?.change24hPct; $("chg").textContent = pct(c); $("chg").className = c > 0 ? "up" : c < 0 ? "down" : "";
+  const c = q?.change24hPct; $("chg").textContent = pct(c); $("chg").className = tone(c);
   $("mcap").textContent = usd(q?.marketCapUsd);
   $("liq").textContent = usd(q?.liquidityUsd);
   $("vol").textContent = usd(q?.volume24hUsd);
   const t = d.asOf ? new Date(d.asOf) : null;
-  $("asof").textContent = `${d.candles.length} × 1H${innerWidth < 600 ? " · COINGECKO" : " CANDLES · COINGECKO ON-CHAIN"}${t ? " · " + t.toISOString().slice(11, 16) + " UTC" : ""}`;
-  document.title = q ? `$${q.symbol} · PNL coin page` : "PNL coin page";
+  $("asof").textContent = `${d.candles.length} × ${state.tf.toUpperCase()} · COINGECKO${t ? " · " + t.toISOString().slice(11, 16) + " UTC" : ""}`;
+  document.title = q ? `$${q.symbol} · PNL` : "PNL";
   paintTicket(); draw(); renderQuote();
 }
 
+// ── the ticket ──
+function paintTicket() {
+  for (const b of $("sizes").children) b.setAttribute("aria-pressed", String(b.dataset.sol === state.sol));
+  $("buy").setAttribute("aria-pressed", String(state.side === "buy"));
+  $("sell").setAttribute("aria-pressed", String(state.side === "sell"));
+  const sym = state.coin?.quote?.symbol || "";
+  $("buy").textContent = sym ? `BUY $${sym}` : "BUY";
+  const t = traderOf(), copying = !!t && state.side === "buy";
+  $("thead").textContent = copying ? "COPY" : "TRADE";
+  $("copying").classList.toggle("on", !!t);
+  if (t) {
+    $("cface").src = `/faces/${t.face}`;
+    $("cwho").textContent = `@${t.handle} · #${t.rank}`;
+    $("cwhat").textContent = `bought ${usd(t.sizeUsd)} $${t.coin} at a ${usd(t.entryCapUsd)} cap`;
+  }
+  $("golabel").textContent = copying ? "COPY ON" : "TRADE ON";
+  $("go").href = `https://pnl.meme/t/${encodeURIComponent(sym || "coin")}?mint=${encodeURIComponent(state.mint || "")}&chain=sol`;
+}
+
 async function quote() {
+  if (!state.mint) return;
   const key = `${state.mint}|${state.side}|${state.sol}`;
   $("quote").innerHTML = `<div class="row"><span>Asking the route…</span><span></span></div>`;
   const r = await fetch(`/api/ticket/${encodeURIComponent(state.mint)}?side=${state.side}&sol=${state.sol}`);
@@ -256,31 +372,34 @@ async function quote() {
   renderQuote();
 }
 
-/** Paints the last route quote; runs again when the coin's market arrives, so the symbol and dollar figures fill in. */
+/** Paints the last route quote; runs again when the coin or the board arrives, so names and dollars fill in. */
 function renderQuote() {
   const last = state.last;
   if (!last || last.key !== `${state.mint}|${state.side}|${state.sol}`) return;
-  const r = { ok: last.ok }, d = last.d;
-  const sym = esc(state.coin?.quote?.symbol || "tokens");
-  if (!r.ok || !d.ok) { $("quote").innerHTML = `<div class="row"><span>${esc(d.reason || d.error || "No quote")}</span><span></span></div>`; return; }
-  const solUsd = state.coin?.solUsd;
+  const d = last.d, sym = esc(state.coin?.quote?.symbol || "tokens");
+  if (!last.ok || !d.ok) { $("quote").innerHTML = `<div class="row"><span>${esc(d.reason || d.error || "No quote")}</span><span></span></div>`; return; }
+  const solUsd = state.coin?.solUsd, t = traderOf();
   const usdLeg = solUsd ? ` <small class="usd">≈ ${usd(d.sol * solUsd)}</small>` : "";
   const each = d.tokens > 0 && solUsd ? usd((d.sol * solUsd) / d.tokens, true) : "—";
   const imp = d.impactPct;
-  $("quote").innerHTML = state.side === "buy"
+  let html = state.side === "buy"
     ? `<div class="row"><span>You pay</span><span>${d.sol} SOL${usdLeg}</span></div>
        <div class="row big"><span>You get ≈</span><span class="up">${qty(d.tokens)} $${sym}</span></div>`
     : `<div class="row"><span>You sell ≈</span><span>${qty(d.tokens)} $${sym}</span></div>
        <div class="row big"><span>You get</span><span class="down">${d.sol.toFixed(4)} SOL</span></div>
        <div class="row"><span>Worth</span><span>${solUsd ? usd(d.sol * solUsd) : "—"}</span></div>`;
-  $("quote").innerHTML += `
-    <div class="row"><span>Price per token</span><span>${each}</span></div>
-    <div class="row"><span>Price impact</span><span class="${imp > 2 ? "down" : ""}">${imp < 0.01 ? "< 0.01%" : imp.toFixed(2) + "%"}</span></div>
+  html += `<div class="row"><span>Price per token</span><span>${each}</span></div>`;
+  if (t && state.side === "buy") {
+    html += `<div class="row"><span>@${esc(t.handle)}'s entry</span><span>${usd(t.entryPriceUsd, true)}</span></div>`;
+    if (solUsd) html += `<div class="row"><span>Share of their buy</span><span>${((d.sol * solUsd * 100) / t.sizeUsd).toFixed(2)}% of ${usd(t.sizeUsd)}</span></div>`;
+  }
+  html += `<div class="row"><span>Price impact</span><span class="${imp > 2 ? "down" : ""}">${imp < 0.01 ? "< 0.01%" : imp.toFixed(2) + "%"}</span></div>
     <div class="row"><span>Route</span><span>${esc(d.venues.join(" → ")) || "—"}</span></div>
     <div class="note">${state.side === "sell" ? `Sells the $${sym} that ${state.sol} SOL is worth at CoinGecko's price. ` : ""}Live route quote, 1% slippage, refreshed every 15 s.</div>`;
+  $("quote").innerHTML = html;
 }
 
-// chart: hourly candles, price axis on the right, crosshair with OHLC
+// ── the chart: candles, price axis on the right, OHLC under the pointer, the copied trader's entry ──
 const cv = $("cv"), ctx = cv.getContext("2d");
 let hover = -1;
 function draw() {
@@ -289,36 +408,64 @@ function draw() {
   ctx.clearRect(0, 0, box.width, box.height);
   const bars = state.coin?.candles || [];
   if (bars.length < 2) { $("tip").textContent = state.coin ? "No candles for this coin yet" : ""; return; }
-  const narrow = box.width < 600, padL = 18, padR = 78, padT = narrow ? 86 : 40, padB = 30, W = box.width - padL - padR, H = box.height - padT - padB;
-  const lo = Math.min(...bars.map((b) => b.l)), hi = Math.max(...bars.map((b) => b.h)), span = hi - lo || hi || 1;
+  const t = traderOf(), entry = t?.entryPriceUsd ?? null;
+  const narrow = box.width < 600, padL = 18, padR = 84, padT = narrow ? 86 : 40, padB = 30, W = box.width - padL - padR, H = box.height - padT - padB;
+  let lo = Math.min(...bars.map((b) => b.l)), hi = Math.max(...bars.map((b) => b.h));
+  if (entry) { lo = Math.min(lo, entry); hi = Math.max(hi, entry); }
+  const pad = (hi - lo) * 0.04; lo -= pad; hi += pad;
+  const span = hi - lo || hi || 1;
   const y = (v) => padT + (1 - (v - lo) / span) * H, step = W / bars.length, bw = Math.max(2, step * 0.62);
+  const frameMs = state.tf === "4h" ? 4 * 3600e3 : 3600e3;
   ctx.font = "11px JetBrains Mono, monospace"; ctx.textBaseline = "middle";
+  // grid labels give way to the price tags (the last close, the trader's entry) so no two overlap
+  const tagged = [bars[bars.length - 1].c, entry].filter((v) => v != null).map(y);
   for (let i = 0; i <= 4; i++) {
     const v = lo + (span * i) / 4, yy = y(v);
     ctx.strokeStyle = "#1c1c22"; ctx.setLineDash([2, 4]); ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL + W, yy); ctx.stroke();
-    ctx.setLineDash([]); ctx.fillStyle = "#7a7a84"; ctx.fillText(usd(v, true), padL + W + 10, yy);
+    ctx.setLineDash([]);
+    if (tagged.every((ty) => Math.abs(ty - yy) > 18)) { ctx.fillStyle = "#7a7a84"; ctx.fillText(usd(v, true), padL + W + 10, yy); }
   }
   ctx.textBaseline = "alphabetic";
   const every = Math.max(6, Math.ceil(120 / step / 6) * 6);
   for (let i = 0; i < bars.length; i += every) {
-    const t = new Date(bars[i].t);
-    ctx.fillStyle = "#7a7a84"; ctx.fillText(`${t.getUTCDate()} ${t.toLocaleString("en", { month: "short", timeZone: "UTC" })} ${String(t.getUTCHours()).padStart(2, "0")}:00`, padL + i * step, box.height - 10);
+    const d = new Date(bars[i].t);
+    ctx.fillStyle = "#7a7a84"; ctx.fillText(`${d.getUTCDate()} ${d.toLocaleString("en", { month: "short", timeZone: "UTC" })} ${String(d.getUTCHours()).padStart(2, "0")}:00`, padL + i * step, box.height - 10);
+  }
+  // the buy's moment, when it is on this chart
+  if (t?.openedAt && t.openedAt >= bars[0].t && t.openedAt < bars[bars.length - 1].t + frameMs) {
+    const x = padL + ((t.openedAt - bars[0].t) / frameMs) * step;
+    ctx.strokeStyle = "rgba(245,197,24,.55)"; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + H); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = "#f5c518"; ctx.beginPath(); ctx.arc(x, y(entry ?? lo), 5, 0, Math.PI * 2); ctx.fill();
   }
   bars.forEach((b, i) => {
-    const x = padL + i * step + step / 2, up = b.c >= b.o, col = up ? "#22c55e" : "#f2553d";
+    const x = padL + i * step + step / 2, col = b.c >= b.o ? "#22c55e" : "#f2553d";
     ctx.strokeStyle = col; ctx.fillStyle = col; ctx.globalAlpha = hover === -1 || hover === i ? 1 : 0.55;
     ctx.beginPath(); ctx.moveTo(x, y(b.h)); ctx.lineTo(x, y(b.l)); ctx.stroke();
-    const top = y(Math.max(b.o, b.c)), h = Math.max(1, Math.abs(y(b.o) - y(b.c)));
-    ctx.fillRect(x - bw / 2, top, bw, h);
+    ctx.fillRect(x - bw / 2, y(Math.max(b.o, b.c)), bw, Math.max(1, Math.abs(y(b.o) - y(b.c))));
   });
   ctx.globalAlpha = 1;
+  const tag = (v, fill, ink, label) => {
+    const yy = y(v);
+    ctx.fillStyle = fill; ctx.fillRect(padL + W + 2, yy - 10, padR - 4, 20);
+    ctx.fillStyle = ink; ctx.textBaseline = "middle"; ctx.fillText(label, padL + W + 7, yy);
+  };
+  if (entry) {
+    const ey = y(entry);
+    ctx.strokeStyle = "#f5c518"; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.moveTo(padL, ey); ctx.lineTo(padL + W, ey); ctx.stroke(); ctx.setLineDash([]);
+    const label = `@${t.handle} BOUGHT HERE`;
+    ctx.font = "600 11px JetBrains Mono, monospace";
+    const w = ctx.measureText(label).width + 14;
+    ctx.fillStyle = "#f5c518"; ctx.fillRect(padL + 6, ey - 22, w, 18);
+    ctx.fillStyle = "#000"; ctx.textBaseline = "middle"; ctx.fillText(label, padL + 13, ey - 13);
+    ctx.font = "11px JetBrains Mono, monospace";
+    tag(entry, "#f5c518", "#000", usd(entry, true));
+  }
   const last = bars[bars.length - 1], ly = y(last.c);
-  ctx.strokeStyle = last.c >= last.o ? "#22c55e" : "#f2553d"; ctx.setLineDash([4, 4]);
-  ctx.beginPath(); ctx.moveTo(padL, ly); ctx.lineTo(padL + W, ly); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle = ctx.strokeStyle; ctx.fillRect(padL + W + 2, ly - 10, padR - 4, 20);
-  ctx.fillStyle = "#000"; ctx.textBaseline = "middle"; ctx.fillText(usd(last.c, true), padL + W + 8, ly);
-  const b = bars[hover >= 0 ? hover : bars.length - 1], t = new Date(b.t);
-  $("tip").innerHTML = `${t.toISOString().slice(0, 16).replace("T", " ")} UTC · O <b>${usd(b.o, true)}</b> H <b>${usd(b.h, true)}</b> L <b>${usd(b.l, true)}</b> C <b>${usd(b.c, true)}</b> · VOL <b>${usd(b.v)}</b>`;
+  const lc = last.c >= last.o ? "#22c55e" : "#f2553d";
+  ctx.strokeStyle = lc; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(padL, ly); ctx.lineTo(padL + W, ly); ctx.stroke(); ctx.setLineDash([]);
+  tag(last.c, lc, "#000", usd(last.c, true));
+  const b = bars[hover >= 0 ? hover : bars.length - 1], d = new Date(b.t);
+  $("tip").innerHTML = `${d.toISOString().slice(0, 16).replace("T", " ")} UTC · O <b>${usd(b.o, true)}</b> H <b>${usd(b.h, true)}</b> L <b>${usd(b.l, true)}</b> C <b>${usd(b.c, true)}</b> · VOL <b>${usd(b.v)}</b>`;
   draw.geom = { padL, step, n: bars.length };
 }
 cv.addEventListener("pointermove", (e) => {
@@ -330,9 +477,10 @@ cv.addEventListener("pointermove", (e) => {
 cv.addEventListener("pointerleave", () => { hover = -1; draw(); });
 new ResizeObserver(() => draw()).observe($("chart"));
 
-$("mint").value = "";
-paintTicket(); load(); quote();
-setInterval(() => { if (!document.hidden) load(); }, 30_000);
+paintTicket();
+if (state.mint) { load(); quote(); }
+loadBoard();
+setInterval(() => { if (!document.hidden) { load(); loadBoard(); } }, 30_000);
 setInterval(() => { if (!document.hidden) quote(); }, 15_000);
 </script>
 </body>
