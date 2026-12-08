@@ -1,0 +1,8 @@
+# The tests use made-up CoinGecko keys to check that keys are sent in the right header and scrubbed from errors.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fake keys in tests"
+paths = ['''packages/market-core/src/.*\.test\.ts''']
+regexes = ['''CG-test-key-0123456789''', '''CG-abcdefgh[0-9]*''']

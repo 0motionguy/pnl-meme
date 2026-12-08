@@ -1,0 +1,27 @@
+{
+  "name": "@pnl/market-core",
+  "version": "0.1.0",
+  "description": "One engine for every market read: ordered sources per capability, failover and gap-filling quotes, with CoinGecko's on-chain API as the source.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "files": [
+    "src",
+    "!src/**/*.test.ts"
+  ],
+  "scripts": {
+    "test": "vitest run --root ../..",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}
