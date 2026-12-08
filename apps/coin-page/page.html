@@ -293,7 +293,7 @@ async function loadBoard() {
 function paintBoard() {
   const cards = state.traders.map((t) => `
     <button class="trader" type="button" data-id="${esc(t.id)}" aria-pressed="${t.id === state.trader && t.mint === state.mint}">
-      <div class="who"><img src="/faces/${esc(t.face)}" alt="" /><div style="min-width:0"><b>@${esc(t.handle)}</b><small>#${t.rank} ON PNL</small></div></div>
+      <div class="who"><img src="/faces/${esc(t.face)}" alt="" /><div style="min-width:0"><b>@${esc(t.handle)}</b><small>#${t.rank} ${esc(t.board)} ON PNL</small></div></div>
       <div class="bought">${t.coinImage ? `<img src="${esc(t.coinImage)}" alt="" />` : ""}<b>$${esc(t.coin)}</b> · BOUGHT <b>${usd(t.sizeUsd)}</b></div>
       <div class="bought">CAP <b>${usd(t.entryCapUsd)}</b> → <b>${usd(t.capNowUsd)}</b> NOW</div>
       <div class="pnl ${tone(t.pnlPct)}">${pct(t.pnlPct)}<small>${whole(t.pnlUsd)} if still held</small></div>
@@ -354,7 +354,7 @@ function paintTicket() {
   $("copying").classList.toggle("on", !!t);
   if (t) {
     $("cface").src = `/faces/${t.face}`;
-    $("cwho").textContent = `@${t.handle} · #${t.rank}`;
+    $("cwho").textContent = `@${t.handle} · #${t.rank} ${t.board}`;
     $("cwhat").textContent = `bought ${usd(t.sizeUsd)} $${t.coin} at a ${usd(t.entryCapUsd)} cap`;
   }
   $("golabel").textContent = copying ? "COPY ON" : "TRADE ON";

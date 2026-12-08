@@ -9,6 +9,8 @@
   This repository opens a working slice of <a href="https://pnl.meme">pnl.meme</a>: the traders board, the copy ticket, the coin page and the market engine under them.
 </p>
 
+<p align="center"><b>Long Tail entry · Track: Trading &amp; Financial Markets</b></p>
+
 <p align="center">
   <a href="https://pnl.meme">pnl.meme</a> ·
   <a href="#try-it-in-two-minutes">Try it</a> ·
@@ -46,7 +48,7 @@ No wallet is needed. The page quotes and never signs: it holds no keys and build
 
 ## What you can do
 
-1. **See who is winning.** Four real buys from PNL's leaderboard (ranks 3, 4, 7 and 23), each marked to now by
+1. **See who is winning.** Four real buys from PNL's leaderboards (#3 on the Pump board; #4, #7 and #23 on the FOMO board), each marked to now by
    CoinGecko: the coin and the size, the market cap at the buy and now, and the result in percent and in dollars if the
    trader still holds. The board ranks them by that result and refreshes every 30 seconds.
 2. **Copy one.** Pick a trader. The page opens the coin and draws their entry on the CoinGecko chart: a line at their
@@ -54,8 +56,8 @@ No wallet is needed. The page quotes and never signs: it holds no keys and build
    from last week is on it). The ticket turns into a copy of that buy: pick 0.1, 0.5, 1 or 5 SOL and it shows what you
    get, the price you pay against theirs, your size as a share of theirs, the price impact and the route.
 3. **Trade any coin.** Paste a Solana mint address. BUY or SELL at the same four sizes, each quoted live.
-4. **Call it on PNL Predict.** The board's two leaders, head to head: who makes more PnL in the next 24 hours, a market
-   on [PNL Predict](https://pnl.meme/predict) (Solana Devnet, test dollars, its own repository:
+4. **Call it on PNL Predict.** The board's two leaders, head to head: who makes more PnL in the next 24 hours. The card links
+   to [PNL Predict](https://pnl.meme/predict), where traders are called in markets like this one (Solana Devnet, test dollars, its own repository:
    [pnl-predict](https://github.com/0motionguy/pnl-predict)).
 
 **COPY ON PNL** (or **TRADE ON PNL**) opens the coin on pnl.meme, where the same ticket signs with the trader's own wallet.
