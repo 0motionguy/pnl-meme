@@ -345,7 +345,9 @@ export function coingeckoSource(options: CoingeckoOptions): MarketSource | null 
         response = await doFetch(`${root}${path}`, {
           headers: { accept: "application/json", [facts.header]: key },
           signal: controller.signal,
-          redirect: "error",
+          // "manual", not "error": Cloudflare Workers refuse "error" outright. A 3xx is never followed; it is refused
+          // below with every other non-2xx status.
+          redirect: "manual",
         });
       } catch {
         return refuse(controller.signal.aborted ? "timed out" : "could not be reached", false);

@@ -20,6 +20,7 @@ export const SOL = "So11111111111111111111111111111111111111112";
 /** The ticket's sizes, in SOL: the only amounts the quote door accepts */
 export const SIZES = new Set(["0.1", "0.5", "1", "5"]);
 const JUPITER = "https://lite-api.jup.ag/swap/v1/quote";
+const JUPITER_TOKENS = "https://lite-api.jup.ag/tokens/v2/search";
 /** The chart's two frames: three days of hourly candles, or fifteen days of four-hour candles */
 const FRAMES = { "1h": 72, "4h": 90 } as const;
 type Frame = keyof typeof FRAMES;
@@ -64,21 +65,34 @@ export function createApp(o: AppOptions): (req: Request) => Promise<Response> {
   const core = createMarketCore({ coingecko: { apiKey: o.apiKey.trim(), plan } });
   const cached = { board: memo<unknown>(15_000, now), coin: memo<unknown>(10_000, now), predict: memo<unknown>(300_000, now) };
 
-  /** A mint's decimals, read once from Solana itself (getTokenSupply), so the ticket can state amounts in whole tokens */
+  /**
+   * A mint's decimals, read once, so the ticket can state amounts in whole tokens: from Solana itself (getTokenSupply),
+   * else from Jupiter's token list (the public mainnet endpoint refuses many cloud addresses, Cloudflare's among them).
+   */
   const decimals = new Map<string, number>([[SOL, 9]]);
-  async function decimalsOf(mint: string): Promise<number | null> {
-    const hit = decimals.get(mint);
-    if (hit !== undefined) return hit;
+  const valid = (d: unknown) => (Number.isInteger(d) && (d as number) >= 0 && (d as number) <= 18 ? (d as number) : null);
+  async function fromSolana(mint: string): Promise<number | null> {
     try {
       const r = await fetch(rpc, {
         method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(8_000),
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getTokenSupply", params: [mint] }),
       });
-      const d = Number(((await r.json()) as { result?: { value?: { decimals?: number } } }).result?.value?.decimals);
-      if (!Number.isInteger(d) || d < 0 || d > 18) return null;
-      decimals.set(mint, d);
-      return d;
+      return valid(((await r.json()) as { result?: { value?: { decimals?: unknown } } }).result?.value?.decimals);
     } catch { return null; }
+  }
+  async function fromJupiter(mint: string): Promise<number | null> {
+    try {
+      const r = await fetch(`${JUPITER_TOKENS}?query=${encodeURIComponent(mint)}`, { signal: AbortSignal.timeout(8_000) });
+      const list = (await r.json()) as { id?: unknown; decimals?: unknown }[];
+      return valid(Array.isArray(list) ? list.find((t) => t.id === mint)?.decimals : null);
+    } catch { return null; }
+  }
+  async function decimalsOf(mint: string): Promise<number | null> {
+    const hit = decimals.get(mint);
+    if (hit !== undefined) return hit;
+    const d = (await fromSolana(mint)) ?? (await fromJupiter(mint));
+    if (d !== null) decimals.set(mint, d);
+    return d;
   }
 
   /** The traders board: every position marked to now with one batch quote */

@@ -248,6 +248,17 @@ describe("coingeckoSource", () => {
     expect(calls).toHaveLength(1);
   });
 
+  it("never follows a redirect, in a form Cloudflare Workers accept: a 3xx is refused, its Location never asked", async () => {
+    const seen: RequestInit[] = [];
+    const { source, calls, logs } = harness([(_url, init) => { seen.push(init); return new Response(null, { status: 302, headers: { location: "https://elsewhere.example/steal" } }); }]);
+    const quotes = await source.quote!("sol", [MINT_A]);
+    // Workers throw on redirect: "error"; "manual" hands the 3xx back unfollowed
+    expect(seen[0]!.redirect).toBe("manual");
+    expect(calls.map((c) => c.url)).toEqual([`${ROOT}/onchain/networks/solana/tokens/multi/${MINT_A}?include=top_pools`]);
+    expect(quotes.size).toBe(0);
+    expect(logs.join("\n")).toContain("answered 302");
+  });
+
   it("cools down on a 429 and refuses every later batch without asking", async () => {
     const many = mints(100, 120);
     const { source, calls, gate } = harness([() => json(429, { status: { error_code: 429, error_message: "slow down" } }, { "retry-after": "30" })]);

@@ -31,6 +31,10 @@ beforeEach(() => {
         included: [],
       });
     }
+    if (url.startsWith("https://lite-api.jup.ag/tokens/v2/search")) {
+      const mint = new URL(url).searchParams.get("query");
+      return Response.json([{ id: "SomeOtherMint", decimals: 9 }, { id: mint, decimals: 6 }]);
+    }
     if (url.startsWith("https://lite-api.jup.ag/")) {
       const q = new URL(url).searchParams;
       return q.get("inputMint") === SOL
@@ -43,7 +47,10 @@ beforeEach(() => {
         subjects: [{ kind: "trader", name: "a", handle: "a", face: "https://img.example/a.jpg" }, { kind: "trader", name: "b", handle: "b", face: "https://img.example/b.jpg" }],
       }] });
     }
-    if (init?.method === "POST") return Response.json({ result: { value: { decimals: 6 } } });
+    if (init?.method === "POST") {
+      if (url.includes("refusing-rpc")) return new Response("forbidden", { status: 403 });
+      return Response.json({ result: { value: { decimals: 6 } } });
+    }
     throw new Error(`unexpected request ${url}`);
   }));
 });
@@ -86,6 +93,12 @@ describe("/api/ticket", () => {
   it("an empty SOLANA_RPC_URL (as .env.example ships it) reads decimals from the public endpoint", async () => {
     await get(app("   "), `/api/ticket/${COIN}?side=buy&sol=0.1`);
     expect(asked.find((a) => a.body?.includes("getTokenSupply"))?.url).toBe("https://api.mainnet-beta.solana.com");
+  });
+
+  it("reads decimals from Jupiter's token list when the Solana endpoint refuses (as it does Cloudflare's addresses)", async () => {
+    const { body } = await get(app("https://refusing-rpc.example"), `/api/ticket/${COIN}?side=buy&sol=0.5`);
+    expect(body).toMatchObject({ ok: true, tokens: 5_000 });
+    expect(asked.some((a) => a.url.startsWith("https://lite-api.jup.ag/tokens/v2/search?query="))).toBe(true);
   });
 
   it("refuses what it does not quote", async () => {
