@@ -10,8 +10,9 @@
   },
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc --noEmit -p packages/market-core && tsc --noEmit -p examples",
-    "example": "node --experimental-strip-types examples/quote-and-candles.ts"
+    "typecheck": "tsc --noEmit -p packages/market-core && tsc --noEmit -p examples && tsc --noEmit -p apps/coin-page",
+    "example": "node examples/quote-and-candles.ts",
+    "coin-page": "node apps/coin-page/server.ts"
   },
   "devDependencies": {
     "@types/node": "24.13.3",

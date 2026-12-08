@@ -155,6 +155,17 @@ describe("quotesFromBody", () => {
     expect(quotesFromBody({ error: "nope" }, "sol").size).toBe(0);
     expect(quotesFromBody(null, "sol").size).toBe(0);
   });
+
+  it("keeps a row whose figure is a very long decimal string, and reads only an unreadable figure as absent", () => {
+    // Wrapped SOL's reserve arrives with 120+ digits after the point; it once dropped SOL's whole quote.
+    const reserve = "16050723961." + "5".repeat(120);
+    const long = tokenRow(MINT_C, { symbol: "SOL", price_usd: "59.3940014592", total_reserve_in_usd: reserve }, []);
+    const silly = tokenRow(MINT_B, { symbol: "B", price_usd: "2", total_reserve_in_usd: "9".repeat(600) }, []);
+    const quotes = quotesFromBody({ data: [long, silly], included: [] }, "sol");
+    expect(quotes.get(MINT_C)).toMatchObject({ symbol: "SOL", priceUsd: 59.3940014592 });
+    expect(quotes.get(MINT_C)?.liquidityUsd).toBeCloseTo(16050723961.56, 1);
+    expect(quotes.get(MINT_B)).toMatchObject({ priceUsd: 2, liquidityUsd: null });
+  });
 });
 
 describe("barsFromOhlcv", () => {

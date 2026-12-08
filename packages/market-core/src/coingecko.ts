@@ -89,7 +89,11 @@ type Endpoint = "quote" | "candles:token" | "candles:pool" | "token";
 
 /* ── the schemas (documented field names; numbers arrive as strings or numbers) ─────────────────────────────────── */
 
-const numeric = z.union([z.string().max(64), z.number()]).nullish();
+/**
+ * A figure. Upstream sends some as long decimal strings (wrapped SOL's `total_reserve_in_usd` runs past 120 digits), so
+ * a string may be up to 512 characters, and a figure that does not fit reads as absent instead of dropping its whole row.
+ */
+const numeric = z.union([z.string().max(512), z.number()]).nullish().catch(null);
 const text = (max: number) => z.string().max(max).nullish();
 
 const tokenRow = z.object({
