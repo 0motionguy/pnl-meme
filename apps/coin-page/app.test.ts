@@ -36,10 +36,16 @@ beforeEach(() => {
       return Response.json([{ id: "SomeOtherMint", decimals: 9 }, { id: mint, decimals: 6 }]);
     }
     if (url.startsWith("https://lite-api.jup.ag/")) {
-      const q = new URL(url).searchParams;
-      return q.get("inputMint") === SOL
-        ? Response.json({ inAmount: q.get("amount"), outAmount: "5000000000", priceImpactPct: "0.031", routePlan: [{ swapInfo: { label: "Pump.fun Amm" } }] })
-        : Response.json({ inAmount: q.get("amount"), outAmount: "495000000", priceImpactPct: "0.004", routePlan: [] });
+      const q = new URL(url).searchParams, amount = Number(q.get("amount"));
+      // the sizes the tests ask fill at fixed amounts; a small trade (under 0.1 SOL, or under 1,000 tokens) fills at the
+      // pool's undisturbed rate: 10,000 / (1 - 0.031) tokens a SOL to buy, 0.0000495 SOL a token to sell. Jupiter's own
+      // priceImpactPct is set far off (90 %) so a test shows the ticket does not read it.
+      if (q.get("inputMint") === SOL) {
+        const out = amount < 1e8 ? Math.round((amount / 1e9) * (10_000 / (1 - 0.031)) * 1e6) : 5_000_000_000;
+        return Response.json({ inAmount: q.get("amount"), outAmount: String(out), priceImpactPct: "0.9", routePlan: [{ swapInfo: { label: "Pump.fun Amm" } }] });
+      }
+      const out = amount < 1e9 ? Math.round((amount / 1e10) * 495_000_000) : 495_000_000;
+      return Response.json({ inAmount: q.get("amount"), outAmount: String(out), priceImpactPct: "0.9", routePlan: [] });
     }
     if (url === "https://pnl.meme/api/v2/predict/markets") {
       return Response.json({ markets: [{
@@ -73,21 +79,31 @@ describe("/api/traders", () => {
 });
 
 describe("/api/ticket", () => {
+  /** The amounts the ticket asked Jupiter to route, largest (the size itself) first */
+  const routed = () => asked.filter((a) => a.url.startsWith("https://lite-api.jup.ag/swap"))
+    .map((a) => new URL(a.url).searchParams.get("amount")!).sort((x, y) => Number(y) - Number(x));
+
   it("BUY spends exactly the size in lamports and states tokens, impact and the risk line", async () => {
     const { body } = await get(app(), `/api/ticket/${COIN}?side=buy&sol=0.5`);
-    const jup = new URL(asked.find((a) => a.url.startsWith("https://lite-api.jup.ag/"))!.url).searchParams;
-    expect(jup.get("amount")).toBe("500000000");
+    expect(routed()[0]).toBe("500000000");
     expect(body).toMatchObject({ ok: true, side: "buy", sol: 0.5, tokens: 5_000, venues: ["Pump.fun Amm"] });
-    expect(body.impactPct).toBeCloseTo(3.1, 9);
+    expect(body.impactPct).toBeCloseTo(3.1, 3);
     expect(body.risk).toMatchObject({ sizeUsd: 100, liquidityUsd: 400_000, sizeOfPoolPct: 0.025, impactHigh: true, poolOfCapPct: 5 });
+  });
+
+  it("price impact is the size's rate against a trade a twentieth of it, never Jupiter's reference figure", async () => {
+    const { body } = await get(app(), `/api/ticket/${COIN}?side=buy&sol=0.5`);
+    expect(routed()).toEqual(["500000000", "25000000"]);
+    // Jupiter's priceImpactPct is 90 % in the fake route; the ticket's figure comes from the two rates
+    expect(body.impactPct).toBeLessThan(4);
   });
 
   it("SELL sizes the tokens that the SOL amount is worth at CoinGecko's prices", async () => {
     const { body } = await get(app(), `/api/ticket/${COIN}?side=sell&sol=1`);
-    const jup = new URL(asked.find((a) => a.url.startsWith("https://lite-api.jup.ag/"))!.url).searchParams;
     // 1 SOL = $200 = 10,000 tokens at $0.02, in 6-decimal units
-    expect(jup.get("amount")).toBe("10000000000");
+    expect(routed()[0]).toBe("10000000000");
     expect(body).toMatchObject({ ok: true, side: "sell", sol: 0.495, tokens: 10_000 });
+    expect(body.impactPct).toBeCloseTo(0, 6);
   });
 
   it("an empty SOLANA_RPC_URL (as .env.example ships it) reads decimals from the public endpoint", async () => {

@@ -14,7 +14,7 @@ export type Risk = {
   liquidityUsd: number | null;
   /** The size as a share of that liquidity */
   sizeOfPoolPct: number | null;
-  /** Jupiter's price impact for this size, in percent */
+  /** How much worse this size's route rate is than a trade a twentieth of it, in percent (app.ts ticket) */
   impactPct: number;
   /** The impact is past IMPACT_WARN_PCT */
   impactHigh: boolean;

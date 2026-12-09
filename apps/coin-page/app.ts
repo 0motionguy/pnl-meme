@@ -132,16 +132,28 @@ export function createApp(o: AppOptions): (req: Request) => Promise<Response> {
       if (!coinUsd || !solUsd) return { ok: false as const, reason: "CoinGecko has no price to size this sale" };
       amount = BigInt(Math.round(((Number(sol) * solUsd) / coinUsd) * 10 ** d)).toString();
     }
-    const q = new URLSearchParams(side === "buy"
-      ? { inputMint: SOL, outputMint: mint, amount, slippageBps: "100", swapMode: "ExactIn" }
-      : { inputMint: mint, outputMint: SOL, amount, slippageBps: "100", swapMode: "ExactIn" });
-    const r = await fetch(`${JUPITER}?${q}`, { signal: AbortSignal.timeout(8_000) });
+    type Route = { inAmount?: string; outAmount?: string; priceImpactPct?: string; routePlan?: { swapInfo?: { label?: string } }[] };
+    const route = (units: string) => {
+      const q = new URLSearchParams(side === "buy"
+        ? { inputMint: SOL, outputMint: mint, amount: units, slippageBps: "100", swapMode: "ExactIn" }
+        : { inputMint: mint, outputMint: SOL, amount: units, slippageBps: "100", swapMode: "ExactIn" });
+      return fetch(`${JUPITER}?${q}`, { signal: AbortSignal.timeout(8_000) });
+    };
+    // The size, and a trade a twentieth of it on the same route: what the size costs is how much worse its rate is than
+    // the small trade's. (Jupiter's own priceImpactPct is measured against its reference price for the token, which on
+    // thin memecoin pools hardly moves with the size.)
+    const small = (BigInt(amount) / 20n).toString();
+    const [r, rs] = await Promise.all([route(amount), small === "0" ? Promise.resolve(null) : route(small).catch(() => null)]);
     if (!r.ok) return { ok: false as const, reason: r.status === 400 ? "No route for this size" : `Route quote failed (${r.status})` };
-    const j = (await r.json()) as { inAmount?: string; outAmount?: string; priceImpactPct?: string; routePlan?: { swapInfo?: { label?: string } }[] };
+    const j = (await r.json()) as Route;
+    const s = rs?.ok ? ((await rs.json().catch(() => null)) as Route | null) : null;
     const tokens = Number(side === "buy" ? j.outAmount : j.inAmount) / 10 ** d;
     const solMoved = side === "buy" ? Number(sol) : Number(j.outAmount) / 1e9;
     const venues = [...new Set((j.routePlan ?? []).map((s) => s.swapInfo?.label).filter((x): x is string => !!x))];
-    const impactPct = Number(j.priceImpactPct ?? 0) * 100;
+    const rate = (x: Route) => Number(x.outAmount) / Number(x.inAmount);
+    const ref = s ? rate(s) : Number.NaN;
+    // without the small trade's quote, Jupiter's own figure is what there is
+    const impactPct = Number.isFinite(ref) && ref > 0 ? Math.max(0, (1 - rate(j) / ref) * 100) : Number(j.priceImpactPct ?? 0) * 100;
     return { ok: true as const, side, sol: solMoved, tokens, impactPct, venues, risk: riskOf({ sol: Number(sol), solUsd, impactPct, quote: coinQ, readAt: now() }) };
   }
 

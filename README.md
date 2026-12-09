@@ -104,7 +104,7 @@ Every quote carries a risk block, built from figures the page already read (no e
 
 | Line | What it tells you | Source |
 | --- | --- | --- |
-| Price impact | How far this size moves the price. Above 2%, the ticket warns: "This size moves the price more than 2% against you. A smaller size fills closer to the market." | Jupiter's quote |
+| Price impact | How far this size moves the price: its route rate against the rate of a trade a twentieth of its size, quoted together. Above 2%, the ticket warns: "This size moves the price more than 2% against you. A smaller size fills closer to the market." | Two Jupiter quotes |
 | Your size vs the pool | Your size in dollars as a share of the pool's liquidity | CoinGecko (top pool reserves) |
 | Pool vs market cap | How deep the market is for the coin's size; a few percent means a thin book under a large cap | CoinGecko |
 | 24 h move | How fast the coin is moving under you | CoinGecko |
