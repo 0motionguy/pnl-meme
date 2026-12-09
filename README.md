@@ -145,6 +145,13 @@ which of its figures are CoinGecko's.
 | `GET /onchain/networks/solana/tokens/multi/{addresses}?include=top_pools` | The board: all six coins in one request (price, cap, image). Each coin page's price, market cap (FDV when the cap is not reported), liquidity, 24 h volume and change, and SOL's price for the dollar figures. The risk line reads its pool and 24 h figures from the same answer. |
 | `GET /onchain/networks/solana/tokens/{address}/ohlcv/{timeframe}` | The chart's candles, hourly or four-hourly, on plans that serve token OHLCV. At build time, the 5-minute candle at each read (`ohlcv/minute?aggregate=5&before_timestamp=…`). |
 | `GET /onchain/networks/solana/tokens/{address}?include=top_pools` and `GET /onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}?token={address}` | The same candles from the coin's top pool, for Demo keys. The pool is remembered for an hour, so candles after a quote cost one request. |
+| `GET /onchain/networks/solana/tokens/{address}/info` | The coin window's second row: HOLDERS, TOP 10 HOLD (share of the supply), GT SCORE (GeckoTerminal's 0 to 100 score) and MINT · FREEZE (renounced, or still held, in red). A top-10 share over 50 % turns red too. |
+| `GET /onchain/networks/solana/tokens/{address}/holders_chart?days=7` | The line under HOLDERS: how many holders the coin gained or lost in the last 7 days. |
+| `GET /onchain/networks/solana/tokens/{address}/trades` | BUY $ SHARE: the share of the dollar volume that was buying over the coin's last 300 trades (anomalous trades left out), with the minutes those trades span. On a busy coin that is a few minutes; on a quiet one, hours. |
+
+The last three are read together through `/api/facts/{mint}`, cached for a minute. The holders chart and the token's
+trades are paid-plan reads (Analyst and up): with a Demo key the plan refuses them once, the source marks them for 24 h,
+and their cells show a dash while the rest of the row still answers.
 
 Demo keys use `api.coingecko.com` with `x-cg-demo-api-key`; Pro and Analyst keys use `pro-api.coingecko.com` with
 `x-cg-pro-api-key`. The key stays on the server (a Worker secret in the live demo): the browser only talks to the page's
@@ -204,7 +211,7 @@ Needs Node 22.18 or newer (it runs TypeScript directly) and a CoinGecko API key.
 ```sh
 npm install
 cp .env.example .env
-npm test                                     # 102 tests, offline
+npm test                                     # 114 tests, offline
 npm run typecheck
 npm run coin-page                            # the page, port 4400
 npm run positions                            # re-read the six positions from PNL's public feed (writes positions.json)

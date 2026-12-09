@@ -83,6 +83,12 @@
   .stat label { display: block; font: 600 11px var(--mono); letter-spacing: .12em; color: var(--dim); }
   .stat b { display: block; font: 400 28px/1.15 var(--display); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
   .up { color: var(--up); } .down { color: var(--down); }
+  /* the coin's facts: a second row under the market figures, same grid, a line of context under each figure */
+  .stats.facts { border-top: 0; }
+  .stats.facts[hidden] { display: none; }
+  .stats.facts b { font-size: 24px; }
+  .stat small.up { color: var(--up); } .stat small.down { color: var(--down); }
+  .stat small { display: block; margin-top: 2px; font: 12px var(--mono); color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   .chart { position: relative; height: 420px; margin: 8px 0 0; }
   .chart canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -198,6 +204,13 @@
           <div class="stat"><label>MCAP</label><b id="mcap">—</b></div>
           <div class="stat"><label>LIQ</label><b id="liq">—</b></div>
           <div class="stat"><label>24H VOL</label><b id="vol">—</b></div>
+        </div>
+        <div class="stats facts" id="facts" hidden aria-label="Who holds the coin, from CoinGecko">
+          <div class="stat"><label>HOLDERS</label><b id="holders">—</b><small id="holders7d">&nbsp;</small></div>
+          <div class="stat"><label>TOP 10 HOLD</label><b id="top10">—</b><small>of the supply</small></div>
+          <div class="stat"><label title="GeckoTerminal's score of the token: pool, transactions, creation, info and holders">GT SCORE</label><b id="score">—</b><small>out of 100</small></div>
+          <div class="stat"><label>MINT · FREEZE</label><b id="auth">—</b><small id="authnote">&nbsp;</small></div>
+          <div class="stat"><label title="Share of the dollar volume that was buying, over CoinGecko's latest trades of the coin">BUY $ SHARE</label><b id="flow">—</b><small id="flownote">&nbsp;</small></div>
         </div>
         <div class="chart" id="chart">
           <canvas id="cv" role="img" aria-label="Price candles"></canvas>
@@ -376,6 +389,40 @@ async function load() {
   $("asof").textContent = `${d.candles.length} × ${state.tf.toUpperCase()} · COINGECKO${t ? " · " + t.toISOString().slice(11, 16) + " UTC" : ""}`;
   document.title = q ? `$${q.symbol} · PNL` : "PNL";
   paintTicket(); draw(); renderQuote();
+  if (state.factsMint !== state.mint) loadFacts(state.mint);
+}
+
+/** The coin's facts from CoinGecko: holders now and a week back, top-10 share, score, authorities, how the latest trades lean */
+async function loadFacts(mint) {
+  state.factsMint = mint;
+  $("facts").hidden = true;
+  let f = null;
+  try { const r = await fetch(`/api/facts/${encodeURIComponent(mint)}`); if (r.ok) f = (await r.json()).facts; } catch {}
+  if (mint !== state.mint) return;
+  if (!f) { state.factsMint = null; return; }
+  const set = (id, text, cls = "") => { $(id).textContent = text; $(id).className = cls; };
+  const n = (v) => v.toLocaleString("en-US");
+  set("holders", f.holders == null ? "—" : n(f.holders));
+  if (f.holders != null && f.holdersBefore != null) {
+    const d = f.holders - f.holdersBefore, days = Math.max(1, Math.round((f.asOf - f.holdersBeforeAt) / 86_400_000));
+    set("holders7d", `${d >= 0 ? "+" : "−"}${n(Math.abs(d))} in ${days}d`, tone(d));
+  } else set("holders7d", " ");
+  set("top10", f.top10Pct == null ? "—" : f.top10Pct.toFixed(1) + "%", f.top10Pct > 50 ? "down" : "");
+  set("score", f.score == null ? "—" : f.score.toFixed(1), f.score >= 70 ? "up" : f.score != null && f.score < 40 ? "down" : "");
+  const m = f.mintAuthority, z = f.freezeAuthority;
+  // the note fits one line of a fifth of the row (about 20 characters)
+  if (m === "held" && z === "held") { set("auth", "Both held", "down"); set("authnote", "can mint and freeze"); }
+  else if (m === "held") { set("auth", "Mint held", "down"); set("authnote", "can add supply"); }
+  else if (z === "held") { set("auth", "Freeze held", "down"); set("authnote", "can freeze wallets"); }
+  else if (m === "renounced" && z === "renounced") { set("auth", "Renounced", "up"); set("authnote", "no mint, no freeze"); }
+  else { set("auth", "—"); set("authnote", "not reported"); }
+  const t = f.trades;
+  if (t && t.buyUsd + t.sellUsd > 0) {
+    const share = (t.buyUsd / (t.buyUsd + t.sellUsd)) * 100;
+    set("flow", share.toFixed(0) + "%", share >= 55 ? "up" : share <= 45 ? "down" : "");
+    set("flownote", `${t.count} trades · ${t.minutes < 60 ? t.minutes + " min" : (t.minutes / 60).toFixed(1) + " h"}`);
+  } else { set("flow", "—"); set("flownote", " "); }
+  $("facts").hidden = false;
 }
 
 // ── the ticket ──

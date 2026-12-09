@@ -32,6 +32,34 @@ export type TokenQuote = {
   change6hPct: number | null;
 };
 
+/** Who may still mint or freeze the token: given up, still held, or not stated upstream. */
+export type Authority = "renounced" | "held" | null;
+
+/**
+ * What a coin is beyond its price: who holds it, how it is scored, who can still change it, and how its latest trades lean.
+ * Every figure is null when upstream did not state it; the whole read is null when it could not be made at all.
+ */
+export type TokenFacts = {
+  address: string;
+  /** The on-chain data provider's own 0 to 100 score of the token (pool, transactions, creation, info, holders). */
+  score: number | null;
+  holders: number | null;
+  /** The holder count about seven days back, and when it was counted (ms). */
+  holdersBefore: number | null;
+  holdersBeforeAt: number | null;
+  /** Share of the supply the ten largest holders hold, in percent. */
+  top10Pct: number | null;
+  /** Share the developer's wallet holds, in percent. */
+  devPct: number | null;
+  mintAuthority: Authority;
+  freezeAuthority: Authority;
+  /** Whether the token left its launchpad's curve, and when (ms). */
+  graduatedAt: number | null;
+  /** The latest trades upstream lists (anomalous ones left out): how many, over how many minutes, and how they lean. */
+  trades: { count: number; minutes: number; buys: number; sells: number; buyUsd: number; sellUsd: number } | null;
+  asOf: number;
+};
+
 export type CandleInterval = "15s" | "1m" | "5m" | "15m" | "1h" | "4h" | "1d";
 export const CANDLE_INTERVALS: readonly CandleInterval[] = ["15s", "1m", "5m", "15m", "1h", "4h", "1d"];
 export const INTERVAL_MS: Readonly<Record<CandleInterval, number>> = {

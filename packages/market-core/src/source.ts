@@ -1,4 +1,4 @@
-import type { Candle, CandleInterval, TokenQuote, TokenRef } from "./types.ts";
+import type { Candle, CandleInterval, TokenFacts, TokenQuote, TokenRef } from "./types.ts";
 
 /**
  * One market source, as the core sees it. A source states what it can answer (`can`) and implements those methods only.
@@ -29,4 +29,9 @@ export interface MarketSource {
    */
   quote?(chain: string, addresses: readonly string[], onRefused?: OnRefused): Promise<Map<string, TokenQuote>>;
   candles?(ref: TokenRef, interval: CandleInterval, ask: CandleAsk): Promise<Candle[] | null>;
+  /**
+   * A coin's holders, score, authorities and latest trades. Outside the router: only a source that has the read offers
+   * it, and the core asks CoinGecko for it directly. Null when nothing could be read.
+   */
+  facts?(ref: TokenRef): Promise<TokenFacts | null>;
 }

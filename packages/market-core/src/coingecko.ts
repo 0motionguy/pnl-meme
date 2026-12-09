@@ -3,7 +3,10 @@ import { readBoundedJsonResponse } from "./http.ts";
 import { keyRing, KEY_REST_MS, memoryGate, type KeyRing, type SourceGate } from "./limits.ts";
 import { redact } from "./redact.ts";
 import type { CandleAsk, MarketSource, OnRefused } from "./source.ts";
-import { addressKey, isSolanaAddress, isTokenAddress, type Candle, type CandleInterval, type TokenChain, type TokenQuote, type TokenRef } from "./types.ts";
+import {
+  addressKey, isSolanaAddress, isTokenAddress,
+  type Authority, type Candle, type CandleInterval, type TokenChain, type TokenFacts, type TokenQuote, type TokenRef,
+} from "./types.ts";
 
 /**
  * CoinGecko's on-chain API as a market source.
@@ -11,6 +14,10 @@ import { addressKey, isSolanaAddress, isTokenAddress, type Candle, type CandleIn
  * Two capabilities: `quote` (tokens/multi, a batch of addresses per request, each token's top pool included) and
  * `candles` (OHLCV bars, down to 15 seconds on plans that serve a token's own bars, up to 1,000 bars a request,
  * `before_timestamp` for history). It is built only with a key: no key, no source, no request.
+ *
+ * Beside them, outside the router, `facts`: a coin's GeckoTerminal score, holders and top-10 share, mint and freeze
+ * authorities (tokens/{address}/info), its holder count a week back (holders_chart) and how its latest trades lean
+ * (tokens/{address}/trades). The last two are paid-plan reads; on a Demo key their figures stay null.
  *
  * Plans. `pro` keys call the pro root with `x-cg-pro-api-key`, 50 addresses a batch, and read a token's own OHLCV.
  * `demo` keys call the public root with `x-cg-demo-api-key`, 30 addresses a batch, and read the bars of the token's top
@@ -85,7 +92,7 @@ const TIMEFRAME: Readonly<Record<CandleInterval, Frame>> = {
 };
 
 /** The endpoints a plan can refuse, each marked on its own. */
-type Endpoint = "quote" | "candles:token" | "candles:pool" | "token";
+type Endpoint = "quote" | "candles:token" | "candles:pool" | "token" | "facts:info" | "facts:holders" | "facts:trades";
 
 /* ── the schemas (documented field names; numbers arrive as strings or numbers) ─────────────────────────────────── */
 
@@ -136,6 +143,42 @@ const ohlcvBody = z.object({
 });
 
 const errorBody = z.object({ status: z.object({ error_code: z.number() }) });
+
+/** /tokens/{address}/info: the score, holders and authorities (paid plans add the holders and the score details). */
+const infoBody = z.object({
+  data: z.object({
+    attributes: z.object({
+      address: z.string().min(1).max(128),
+      gt_score: numeric,
+      holders: z.object({
+        count: numeric,
+        distribution_percentage: z.object({ top_10: numeric }).partial().nullish(),
+      }).partial().nullish(),
+      mint_authority: text(128),
+      freeze_authority: text(128),
+      developer_holding_percentage: numeric,
+      launchpad_details: z.object({ completed: z.boolean().nullish(), completed_at: text(64) }).partial().nullish(),
+    }),
+  }),
+});
+
+/** /tokens/{address}/holders_chart: the holder count over time, `[[iso time, count], ...]`, oldest first. */
+const holdersChartBody = z.object({
+  data: z.object({
+    attributes: z.object({ token_holders_list: z.array(z.tuple([z.string().max(64), numeric])).max(5_000) }),
+  }),
+});
+
+/** /tokens/{address}/trades: the latest trades in every pool of the token (up to 300). */
+const tradesBody = z.object({ data: z.array(z.unknown()).max(1_000) });
+const tradeRow = z.object({
+  attributes: z.object({
+    block_timestamp: z.string().max(64),
+    kind: z.enum(["buy", "sell"]),
+    volume_in_usd: numeric,
+    is_anomalous: z.boolean().nullish(),
+  }),
+});
 
 function num(value: string | number | null | undefined): number | null {
   if (value === null || value === undefined || value === "") return null;
@@ -260,6 +303,86 @@ export function barsFromOhlcv(body: unknown, ref: TokenRef, pair = false): Candl
     bars.set(at, { t: at, o: o!, h: h!, l: l!, c: c!, v: typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null });
   }
   return [...bars.values()].sort((a, b) => a.t - b.t);
+}
+
+/** A percentage: 0 to 100, else unknown. */
+const percent = (value: string | number | null | undefined): number | null => {
+  const n = num(value);
+  return n !== null && n >= 0 && n <= 100 ? n : null;
+};
+
+/** A time upstream states, in ms, or null. */
+const timeOf = (value: string | null | undefined): number | null => {
+  if (typeof value !== "string") return null;
+  const t = Date.parse(value);
+  return Number.isFinite(t) && t > 0 ? t : null;
+};
+
+/** Upstream answers "no" for an authority given up and "yes" (or the holder's address) for one still held. */
+function authority(value: string | null | undefined): Authority {
+  const raw = typeof value === "string" ? value.trim() : "";
+  const v = raw.toLowerCase();
+  if (v === "no") return "renounced";
+  if (v === "yes" || (raw !== "" && isSolanaAddress(raw))) return "held";
+  return null;
+}
+
+type InfoFacts = Pick<TokenFacts, "score" | "holders" | "top10Pct" | "devPct" | "mintAuthority" | "freezeAuthority" | "graduatedAt">;
+
+/** PURE: the facts a token info body states, or null when it does not parse or names another coin. Exported for the test. */
+export function factsFromInfo(body: unknown, ref: TokenRef): InfoFacts | null {
+  const parsed = infoBody.safeParse(body);
+  if (!parsed.success) return null;
+  const a = parsed.data.data.attributes;
+  if (addressKey(ref.chain, a.address) !== addressKey(ref.chain, ref.address)) return null;
+  const launch = a.launchpad_details;
+  return {
+    score: percent(a.gt_score),
+    holders: count(a.holders?.count),
+    top10Pct: percent(a.holders?.distribution_percentage?.top_10),
+    devPct: percent(a.developer_holding_percentage),
+    mintAuthority: authority(a.mint_authority),
+    freezeAuthority: authority(a.freeze_authority),
+    graduatedAt: launch?.completed === true ? timeOf(launch.completed_at) : null,
+  };
+}
+
+/** PURE: the oldest holder count of a holders chart body and when it was counted, or null. Exported for the test. */
+export function holdersBeforeFromChart(body: unknown): { count: number; at: number } | null {
+  const parsed = holdersChartBody.safeParse(body);
+  if (!parsed.success) return null;
+  let oldest: { count: number; at: number } | null = null;
+  for (const [when, value] of parsed.data.data.attributes.token_holders_list) {
+    const at = timeOf(when);
+    const n = count(value);
+    if (at === null || n === null) continue;
+    if (oldest === null || at < oldest.at) oldest = { count: n, at };
+  }
+  return oldest;
+}
+
+/**
+ * PURE: how the latest trades of a trades body lean. An anomalous trade, or one that does not parse, is left out; null
+ * when none is left. `minutes` is the span from the oldest to the newest trade counted, at least 1. Exported for the test.
+ */
+export function tradesFromBody(body: unknown): TokenFacts["trades"] {
+  const parsed = tradesBody.safeParse(body);
+  if (!parsed.success) return null;
+  let buys = 0, sells = 0, buyUsd = 0, sellUsd = 0, first = Infinity, last = -Infinity;
+  for (const item of parsed.data.data) {
+    const row = tradeRow.safeParse(item);
+    if (!row.success || row.data.attributes.is_anomalous === true) continue;
+    const a = row.data.attributes;
+    const at = timeOf(a.block_timestamp);
+    if (at === null) continue;
+    const usd = nonNegative(a.volume_in_usd) ?? 0;
+    if (a.kind === "buy") { buys += 1; buyUsd += usd; } else { sells += 1; sellUsd += usd; }
+    first = Math.min(first, at);
+    last = Math.max(last, at);
+  }
+  const total = buys + sells;
+  if (total === 0) return null;
+  return { count: total, minutes: Math.max(1, Math.round((last - first) / 60_000)), buys, sells, buyUsd, sellUsd };
 }
 
 /** Whether the pool OHLCV path serves an interval (no seconds; minute 1/5/15, hour 1/4/12, day 1). */
@@ -482,6 +605,42 @@ export function coingeckoSource(options: CoingeckoOptions): MarketSource | null 
         return null;
       }
       return barsFromOhlcv(answer.body, ref, true);
+    },
+
+    async facts(ref: TokenRef) {
+      const network = NETWORK[ref.chain];
+      if (network === undefined || !isTokenAddress(ref.chain, ref.address)) return null;
+      const base = `/onchain/networks/${network}/tokens/${encodeURIComponent(addressKey(ref.chain, ref.address))}`;
+      // Three reads, one after another: a stop reason (cooldown, spent budget, no key) ends the rest unasked. A read the
+      // plan refuses (the holders chart and the token's trades are paid-plan reads) leaves its figures null.
+      const reads: Array<[string, Endpoint]> = [[`${base}/info`, "facts:info"], [`${base}/holders_chart?days=7`, "facts:holders"], [`${base}/trades`, "facts:trades"]];
+      const bodies: unknown[] = [];
+      for (const [path, endpoint] of reads) {
+        const answer = await request(path, endpoint);
+        if (answer.ok) { bodies.push(answer.body); continue; }
+        warn(endpoint, answer.reason);
+        bodies.push(undefined);
+        if (answer.stop && !answer.plan) break;
+      }
+      const [infoRaw, chartRaw, tradesRaw] = bodies;
+      const info = infoRaw === undefined ? null : factsFromInfo(infoRaw, ref);
+      const before = chartRaw === undefined ? null : holdersBeforeFromChart(chartRaw);
+      const trades = tradesRaw === undefined ? null : tradesFromBody(tradesRaw);
+      if (info === null && before === null && trades === null) return null;
+      return {
+        address: ref.address,
+        score: info?.score ?? null,
+        holders: info?.holders ?? null,
+        holdersBefore: before?.count ?? null,
+        holdersBeforeAt: before?.at ?? null,
+        top10Pct: info?.top10Pct ?? null,
+        devPct: info?.devPct ?? null,
+        mintAuthority: info?.mintAuthority ?? null,
+        freezeAuthority: info?.freezeAuthority ?? null,
+        graduatedAt: info?.graduatedAt ?? null,
+        trades,
+        asOf: now(),
+      };
     },
   };
 }

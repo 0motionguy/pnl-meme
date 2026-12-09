@@ -31,6 +31,18 @@ beforeEach(() => {
         included: [],
       });
     }
+    if (url.endsWith(`/tokens/${COIN}/info`)) {
+      return Response.json({ data: { attributes: {
+        address: COIN, gt_score: 70.9, holders: { count: 29_706, distribution_percentage: { top_10: "17.8" } }, mint_authority: "no", freeze_authority: "no",
+      } } });
+    }
+    if (url.includes(`/tokens/${COIN}/holders_chart`)) return Response.json({ data: { attributes: { token_holders_list: [["2026-12-02T05:00:00Z", 28_000]] } } });
+    if (url.endsWith(`/tokens/${COIN}/trades`)) {
+      return Response.json({ data: [
+        { attributes: { block_timestamp: "2026-12-09T04:59:00Z", kind: "buy", volume_in_usd: "300", is_anomalous: false } },
+        { attributes: { block_timestamp: "2026-12-09T04:57:00Z", kind: "sell", volume_in_usd: "100", is_anomalous: false } },
+      ] });
+    }
     if (url.startsWith("https://lite-api.jup.ag/tokens/v2/search")) {
       const mint = new URL(url).searchParams.get("query");
       return Response.json([{ id: "SomeOtherMint", decimals: 9 }, { id: mint, decimals: 6 }]);
@@ -124,6 +136,25 @@ describe("/api/ticket", () => {
     expect((await get(h, `/api/ticket/${COIN}?side=short&sol=1`)).status).toBe(400);
     expect((await get(h, "/api/traders", "POST")).status).toBe(405);
     expect((await get(h, "/api/nothing")).status).toBe(404);
+    expect(asked).toEqual([]);
+  });
+});
+
+describe("/api/facts", () => {
+  it("serves the coin's holders, top-10 share, score, authorities and latest trades, and reads them once a minute", async () => {
+    const h = app();
+    const { status, body } = await get(h, `/api/facts/${COIN}`);
+    expect(status).toBe(200);
+    expect(body.facts).toMatchObject({
+      holders: 29_706, holdersBefore: 28_000, top10Pct: 17.8, score: 70.9, mintAuthority: "renounced", freezeAuthority: "renounced",
+      trades: { count: 2, minutes: 2, buys: 1, sells: 1, buyUsd: 300, sellUsd: 100 },
+    });
+    await get(h, `/api/facts/${COIN}`);
+    expect(asked.filter((a) => a.url.includes(`/tokens/${COIN}/`))).toHaveLength(3);
+  });
+
+  it("refuses what is not a mint without asking CoinGecko", async () => {
+    expect((await get(app(), "/api/facts/not-a-mint")).status).toBe(400);
     expect(asked).toEqual([]);
   });
 });

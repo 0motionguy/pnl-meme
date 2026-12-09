@@ -6,6 +6,9 @@
  *   GET /api/coin/:mint?tf=1h|4h  one coin: CoinGecko quote and candles
  *   GET /api/ticket/:mint?side=buy|sell&sol=0.1|0.5|1|5
  *                                 what that size does right now (Jupiter's route quote) and its risk line
+ *   GET /api/facts/:mint          one coin's holders (now and a week back), top-10 share, GeckoTerminal score, mint and
+ *                                 freeze authorities and how its latest trades lean: CoinGecko's token info, holders
+ *                                 chart and trades (the last two need a paid key; on a Demo key they answer null)
  *   GET /api/predict              one live trader head-to-head from PNL Predict
  *
  * The page never sends a transaction from here: its buttons open the coin on pnl.meme, where the viewer's own wallet
@@ -63,7 +66,9 @@ export function createApp(o: AppOptions): (req: Request) => Promise<Response> {
   const plan = (o.plan?.trim().toLowerCase() || "demo") as CoingeckoPlan;
   const rpc = o.rpcUrl?.trim() || "https://api.mainnet-beta.solana.com";
   const core = createMarketCore({ coingecko: { apiKey: o.apiKey.trim(), plan } });
-  const cached = { board: memo<unknown>(15_000, now), coin: memo<unknown>(10_000, now), predict: memo<unknown>(300_000, now) };
+  const cached = {
+    board: memo<unknown>(15_000, now), coin: memo<unknown>(10_000, now), facts: memo<unknown>(60_000, now), predict: memo<unknown>(300_000, now),
+  };
 
   /**
    * A mint's decimals, read once, so the ticket can state amounts in whole tokens: from Solana itself (getTokenSupply),
@@ -171,7 +176,7 @@ export function createApp(o: AppOptions): (req: Request) => Promise<Response> {
       if (req.method !== "GET") return json(405, { error: "GET only" });
       if (url.pathname === "/api/traders") return json(200, await cached.board("board", traders), 15);
       if (url.pathname === "/api/predict") return json(200, await cached.predict("predict", predict), 60);
-      const m = /^\/api\/(coin|ticket)\/([^/]+)$/.exec(url.pathname);
+      const m = /^\/api\/(coin|ticket|facts)\/([^/]+)$/.exec(url.pathname);
       if (!m) return json(404, { error: "not found" });
       const mint = decodeURIComponent(m[2]!);
       if (!isSolanaAddress(mint)) return json(400, { error: "not a Solana mint address" });
@@ -179,6 +184,7 @@ export function createApp(o: AppOptions): (req: Request) => Promise<Response> {
         const frame: Frame = url.searchParams.get("tf") === "4h" ? "4h" : "1h";
         return json(200, await cached.coin(`${mint}:${frame}`, () => coin(mint, frame)), 10);
       }
+      if (m[1] === "facts") return json(200, { facts: await cached.facts(mint, () => core.facts({ chain: "sol", address: mint })) }, 60);
       const side = url.searchParams.get("side"), sol = url.searchParams.get("sol") ?? "";
       if ((side !== "buy" && side !== "sell") || !SIZES.has(sol)) return json(400, { error: "side is buy or sell; sol is 0.1, 0.5, 1 or 5" });
       return json(200, await ticket(mint, side, sol));

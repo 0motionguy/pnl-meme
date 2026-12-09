@@ -2,7 +2,7 @@ import { coingeckoSource, type CoingeckoOptions } from "./coingecko.ts";
 import { readConfig, type ConfigReader, type ResolvedConfig } from "./config.ts";
 import { createRouter, planOrder, type MarketRouter, type QuoteOptions, type SourceOrder } from "./router.ts";
 import type { CandleAsk, MarketSource } from "./source.ts";
-import type { CandleInterval, CandleSeries, TokenQuote, TokenRef } from "./types.ts";
+import type { CandleInterval, CandleSeries, TokenFacts, TokenQuote, TokenRef } from "./types.ts";
 
 /**
  * The market core's front door: one engine that every market read goes through.
@@ -41,6 +41,11 @@ export type MarketCore = {
   quote(chain: string, addresses: readonly string[], options?: QuoteOptions): Promise<Map<string, TokenQuote>>;
   /** One token's bars, from the first source that answers any. `unavailable` when none did. */
   candles(ref: TokenRef, interval: CandleInterval, ask: CandleAsk): Promise<CandlesRead>;
+  /**
+   * A coin's holders, score, authorities and latest trades, from CoinGecko (see TokenFacts). Null without a key, when
+   * the config turns CoinGecko off, or when nothing could be read. Never throws for an upstream's reason.
+   */
+  facts(ref: TokenRef): Promise<TokenFacts | null>;
   /** The router and the config for this moment: what the next read will ask, in what order. */
   router(): Promise<{ router: MarketRouter; config: ResolvedConfig }>;
 };
@@ -64,6 +69,17 @@ export function createMarketCore(options: MarketCoreOptions = {}): MarketCore {
       return router.quote(chain, addresses, quoteOptions);
     },
 
+    async facts(ref) {
+      if (paid?.facts === undefined) return null;
+      const config = await readConfig(options.config, true);
+      if (!config.on) return null;
+      try {
+        return await paid.facts(ref);
+      } catch {
+        return null;
+      }
+    },
+
     async candles(ref, interval, ask) {
       const { router } = await routerNow();
       const got = await router.candles(ref, interval, ask);
@@ -75,7 +91,7 @@ export function createMarketCore(options: MarketCoreOptions = {}): MarketCore {
 
 export { createRouter, planOrder } from "./router.ts";
 export type { CandlesAnswer, MarketRouter, QuoteOptions, RouterOptions, SourceOrder } from "./router.ts";
-export { coingeckoSource, PLANS, barsFromOhlcv, quotesFromBody } from "./coingecko.ts";
+export { coingeckoSource, PLANS, barsFromOhlcv, factsFromInfo, holdersBeforeFromChart, quotesFromBody, tradesFromBody } from "./coingecko.ts";
 export type { CoingeckoOptions, CoingeckoPlan } from "./coingecko.ts";
 export { DEFAULT_USES, USE_MODES, offConfig, readConfig, resolveConfig } from "./config.ts";
 export type { ConfigReader, ConfigState, MarketCoreConfig, ResolvedConfig, UseMode } from "./config.ts";
@@ -92,4 +108,4 @@ export type { Capability, CandleAsk, MarketSource, OnRefused } from "./source.ts
 export {
   addressKey, CANDLE_INTERVALS, INTERVAL_MS, isCandleInterval, isSolanaAddress, isTokenAddress, isTokenChain, TOKEN_CHAINS,
 } from "./types.ts";
-export type { Candle, CandleBasis, CandleInterval, CandleStatus, CandleSeries, TokenChain, TokenQuote, TokenRef } from "./types.ts";
+export type { Authority, Candle, CandleBasis, CandleInterval, CandleStatus, CandleSeries, TokenChain, TokenFacts, TokenQuote, TokenRef } from "./types.ts";
