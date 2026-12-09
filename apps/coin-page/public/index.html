@@ -240,12 +240,22 @@ const $ = (id) => document.getElementById(id);
 const urlMint = new URLSearchParams(location.search).get("mint");
 const state = { mint: urlMint, trader: null, traders: [], match: undefined, side: "buy", sol: "0.5", tf: "1h", coin: null, seq: 0, last: null };
 
-/** Dollars. Small prices keep four significant figures in plain decimals (never exponent notation), trailing zeros kept. */
+/**
+ * Dollars. Small prices keep four significant figures in plain decimals (never exponent notation), trailing zeros kept;
+ * past four zeros after the point the zeros are counted in a subscript, as trading screens write it ($0.0₅1876 is
+ * $0.000001876), so a sub-micro price fits its cell whole.
+ */
+const SUB = "₀₁₂₃₄₅₆₇₈₉";
 const usd = (n, small) => {
   if (n == null || !Number.isFinite(n)) return "—";
   const a = Math.abs(n), s = n < 0 ? "-$" : "$";
   if (small && a < 1) {
     if (a === 0) return "$0";
+    const zeros = -Math.floor(Math.log10(a)) - 1;
+    if (zeros >= 4) {
+      const digits = String(Math.round(a * 10 ** (zeros + 4))).slice(0, 4);
+      return s + "0.0" + [...String(zeros)].map((d) => SUB[+d]).join("") + digits;
+    }
     const dp = Math.min(14, Math.max(2, 3 - Math.floor(Math.log10(a))));
     return s + a.toFixed(dp);
   }
