@@ -166,6 +166,18 @@ describe("quotesFromBody", () => {
     expect(quotes.get(MINT_C)?.liquidityUsd).toBeCloseTo(16050723961.56, 1);
     expect(quotes.get(MINT_B)).toMatchObject({ priceUsd: 2, liquidityUsd: null });
   });
+
+  it("reads liquidity as the top pool's reserve, the figure GeckoTerminal shows, and the token's total only without one", () => {
+    // ETCHY, 9 Dec: total_reserve_in_usd $134K, its one pool $179K. The token total is not a sum of its pools.
+    const withPool = {
+      data: [tokenRow(MINT_A, { price_usd: "1", total_reserve_in_usd: "133877" }, [`solana_${POOL_A}`])],
+      included: [{ id: `solana_${POOL_A}`, type: "pool", attributes: { reserve_in_usd: "179195.4", price_change_percentage: {}, transactions: {} } }],
+    };
+    expect(quotesFromBody(withPool, "sol").get(MINT_A)?.liquidityUsd).toBe(179195.4);
+    // The pool is listed but sends no reserve: the token's own figure.
+    const noReserve = { ...withPool, included: [{ id: `solana_${POOL_A}`, type: "pool", attributes: { price_change_percentage: {} } }] };
+    expect(quotesFromBody(noReserve, "sol").get(MINT_A)?.liquidityUsd).toBe(133877);
+  });
 });
 
 describe("barsFromOhlcv", () => {

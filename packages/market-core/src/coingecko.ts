@@ -125,6 +125,7 @@ const poolRow = z.object({
   id: z.string().max(200),
   type: z.literal("pool"),
   attributes: z.object({
+    reserve_in_usd: numeric.optional(),
     price_change_percentage: z.object({ m5: numeric, h1: numeric, h6: numeric, h24: numeric }).partial().nullish(),
     transactions: z.object({ h24: z.object({ buys: numeric, sells: numeric }).partial().nullish() }).partial().nullish(),
   }),
@@ -252,7 +253,9 @@ function parseTokens(rows: readonly unknown[], included: readonly unknown[], cha
       marketCapUsd: nonNegative(a.market_cap_usd) ?? nonNegative(a.fdv_usd),
       volume24hUsd: nonNegative(a.volume_usd?.h24),
       imageUrl: picture(a.image_url),
-      liquidityUsd: nonNegative(a.total_reserve_in_usd),
+      // The top pool's reserve, the figure GeckoTerminal's pool page shows. The token's own total_reserve_in_usd is not
+      // a sum of its pools (ETCHY, 9 Dec: $134K total against $179K in its one pool), so it is only the fallback.
+      liquidityUsd: nonNegative(top?.reserve_in_usd) ?? nonNegative(a.total_reserve_in_usd),
       buys24h: count(trades.buys),
       sells24h: count(trades.sells),
       change5mPct: num(change.m5),

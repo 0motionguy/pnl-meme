@@ -105,7 +105,7 @@ Every quote carries a risk block, built from figures the page already read (no e
 | Line | What it tells you | Source |
 | --- | --- | --- |
 | Price impact | How far this size moves the price: its route rate against the rate of a trade a twentieth of its size, quoted together. Above 2%, the ticket warns: "This size moves the price more than 2% against you. A smaller size fills closer to the market." | Two Jupiter quotes |
-| Your size vs liquidity | Your size in dollars as a share of the coin's liquidity | CoinGecko (reserves across the coin's pools) |
+| Your size vs liquidity | Your size in dollars as a share of the coin's liquidity | CoinGecko (the top pool's reserve, the figure GeckoTerminal shows; the token's own total only when no pool is listed) |
 | Pool vs market cap | How deep the market is for the coin's size; a few percent means a thin book under a large cap | CoinGecko |
 | 24 h move | How fast the coin is moving under you | CoinGecko |
 | Read | The age of the quote, so a stale figure is visible | the page |
@@ -142,7 +142,7 @@ which of its figures are CoinGecko's.
 
 | Endpoint | Used for |
 | --- | --- |
-| `GET /onchain/networks/solana/tokens/multi/{addresses}?include=top_pools` | The board: all six coins in one request (price, cap, image). Each coin page's price, market cap (FDV when the cap is not reported), liquidity, 24 h volume and change, and SOL's price for the dollar figures. The risk line reads its pool and 24 h figures from the same answer. |
+| `GET /onchain/networks/solana/tokens/multi/{addresses}?include=top_pools` | The board: all six coins in one request (price, cap, image). Each coin page's price, market cap (FDV when the cap is not reported), liquidity (the top pool's reserve), 24 h volume and change, and SOL's price for the dollar figures. The risk line reads its pool and 24 h figures from the same answer. |
 | `GET /onchain/networks/solana/tokens/{address}/ohlcv/{timeframe}` | The chart's candles, hourly or four-hourly, on plans that serve token OHLCV. At build time, the 5-minute candle at each read (`ohlcv/minute?aggregate=5&before_timestamp=…`). |
 | `GET /onchain/networks/solana/tokens/{address}?include=top_pools` and `GET /onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}?token={address}` | The same candles from the coin's top pool, for Demo keys. The pool is remembered for an hour, so candles after a quote cost one request. |
 | `GET /onchain/networks/solana/tokens/{address}/info` | The coin window's second row: HOLDERS, TOP 10 HOLD (share of the supply), GT SCORE (GeckoTerminal's 0 to 100 score) and MINT · FREEZE (renounced, or still held, in red). A top-10 share over 40 % turns red too: on a memecoin that much in ten wallets can move the price on its own. |

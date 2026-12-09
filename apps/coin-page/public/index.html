@@ -94,6 +94,7 @@
   .chart canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .tip { position: absolute; top: 12px; left: 20px; right: 20px; font: 12px var(--mono); color: var(--dim); pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tip b { color: var(--text); font-weight: 600; }
+  .tip span { white-space: nowrap; }
   .strip { display: flex; gap: 12px; align-items: center; padding: 12px 22px; background: linear-gradient(90deg, var(--blue) 0 var(--split), var(--red) var(--split) 100%); font: 600 12px var(--mono); letter-spacing: .06em; }
   .strip img { height: 22px; display: block; flex-shrink: 0; }
   .strip span { max-width: calc(var(--split) - 70px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -153,9 +154,10 @@
     .frames { margin-left: 80px; }
     .coin { flex-wrap: wrap; }
     .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .stat:nth-child(3) { border-left: 0; }
-    .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
-    .stat:last-child { grid-column: span 2; border-left: 0; }
+    /* five figures on two columns: the first (price, holders) leads across the row, the other four sit two by two */
+    .stat:first-child { grid-column: span 2; }
+    .stat:nth-child(2), .stat:nth-child(4) { border-left: 0; }
+    .stat:nth-child(n+2) { border-top: 1px solid var(--line); }
     .chart { height: 340px; }
     .tip { white-space: normal; line-height: 1.6; }
     .strip { font-size: 10px; padding: 12px 16px; }
@@ -202,7 +204,7 @@
           <div class="stat"><label>PRICE</label><b id="price">—</b></div>
           <div class="stat"><label>24H</label><b id="chg">—</b></div>
           <div class="stat"><label>MCAP</label><b id="mcap">—</b></div>
-          <div class="stat"><label title="CoinGecko's reserve across the coin's pools">LIQ</label><b id="liq">—</b></div>
+          <div class="stat"><label title="The reserve of the coin's top pool on CoinGecko, as GeckoTerminal shows it">LIQ</label><b id="liq">—</b></div>
           <div class="stat"><label>24H VOL</label><b id="vol">—</b></div>
         </div>
         <div class="stats facts" id="facts" hidden aria-label="Who holds the coin, from CoinGecko">
@@ -521,7 +523,10 @@ function draw() {
   if (bars.length < 2) { $("tip").textContent = state.coin ? "No candles for this coin yet" : ""; return; }
   const t = traderOf(), entry = t?.priceAtReadUsd ?? null, readAt = t ? Date.parse(t.readAt) : null;
   const narrow = box.width < 600, padL = 18, padR = 84, padT = narrow ? 86 : 40, padB = 30, W = box.width - padL - padR, H = box.height - padT - padB;
-  let lo = Math.min(...bars.map((b) => b.l)), hi = Math.max(...bars.map((b) => b.h));
+  // the axis fits the bars: one stray print far under every candle body (a wick to near $0) is cut at the floor
+  // instead of stretching the whole chart down to it
+  const bodyLo = Math.min(...bars.map((b) => Math.min(b.o, b.c))), wickLo = Math.min(...bars.map((b) => b.l));
+  let lo = wickLo < bodyLo * 0.5 ? bodyLo : wickLo, hi = Math.max(...bars.map((b) => b.h));
   if (entry) { lo = Math.min(lo, entry); hi = Math.max(hi, entry); }
   const pad = (hi - lo) * 0.04; lo = Math.max(0, lo - pad); hi += pad;
   const span = hi - lo || hi || 1;
@@ -551,7 +556,7 @@ function draw() {
   bars.forEach((b, i) => {
     const x = padL + i * step + step / 2, col = b.c >= b.o ? "#22c55e" : "#f2553d";
     ctx.strokeStyle = col; ctx.fillStyle = col; ctx.globalAlpha = hover === -1 || hover === i ? 1 : 0.55;
-    ctx.beginPath(); ctx.moveTo(x, y(b.h)); ctx.lineTo(x, y(b.l)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x, y(b.h)); ctx.lineTo(x, y(Math.max(b.l, lo))); ctx.stroke();
     ctx.fillRect(x - bw / 2, y(Math.max(b.o, b.c)), bw, Math.max(1, Math.abs(y(b.o) - y(b.c))));
   });
   ctx.globalAlpha = 1;
@@ -576,7 +581,8 @@ function draw() {
   ctx.strokeStyle = lc; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(padL, ly); ctx.lineTo(padL + W, ly); ctx.stroke(); ctx.setLineDash([]);
   tag(last.c, lc, "#000", usd(last.c, true));
   const b = bars[hover >= 0 ? hover : bars.length - 1], d = new Date(b.t);
-  $("tip").innerHTML = `${d.toISOString().slice(0, 16).replace("T", " ")} UTC · O <b>${usd(b.o, true)}</b> H <b>${usd(b.h, true)}</b> L <b>${usd(b.l, true)}</b> C <b>${usd(b.c, true)}</b> · VOL <b>${usd(b.v)}</b>`;
+  // each label stays on the line of its figure when the phone wraps the line
+  $("tip").innerHTML = `<span>${d.toISOString().slice(0, 16).replace("T", " ")} UTC</span> · <span>O <b>${usd(b.o, true)}</b></span> <span>H <b>${usd(b.h, true)}</b></span> <span>L <b>${usd(b.l, true)}</b></span> <span>C <b>${usd(b.c, true)}</b></span> · <span>VOL <b>${usd(b.v)}</b></span>`;
   draw.geom = { padL, step, n: bars.length };
 }
 cv.addEventListener("pointermove", (e) => {
