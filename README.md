@@ -204,7 +204,7 @@ Needs Node 22.18 or newer (it runs TypeScript directly) and a CoinGecko API key.
 ```sh
 npm install
 cp .env.example .env
-npm test                                     # 100 tests, offline
+npm test                                     # 102 tests, offline
 npm run typecheck
 npm run coin-page                            # the page, port 4400
 npm run positions                            # re-read the six positions from PNL's public feed (writes positions.json)
