@@ -27,7 +27,7 @@ describe("pickPositions", () => {
       row("TVMX", 1, [hold(MINT_A, 9_000)]),
       row("c", 2, [hold(MINT_A, 9_000)]),
       row("d", 3, [hold(MINT_B, 9_000, { status: "closed" }), hold(MINT_B, 500)]),
-      row("e", 4, [hold(MINT_B, 9_000)], "gmgn"),
+      row("e", 4, [hold(MINT_B, 9_000)], "elsewhere"),
       row("f", 5, [hold("0x57e1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", 9_000), hold(MINT_B, 9_000, { amountToken: null })]),
     ];
     expect(pickPositions(rows, { ...o, excludeMints: [MINT_A] })).toEqual([]);
