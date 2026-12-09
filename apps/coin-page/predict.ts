@@ -17,12 +17,16 @@ export type Match = {
 };
 
 const SLUG = /^[a-z0-9-]{3,120}$/;
+/** the platform or clan a side's name carries in brackets at its end: "0xumbreon (Pump.fun)" */
+const TAG = /\(([^()]+)\)\s*$/;
 const text = (x: unknown) => (typeof x === "string" ? x.trim() : "");
 
 /**
  * The trader head-to-head that closes soonest and is still open: exactly two subjects, both traders, both named, each
  * with a picture served over https. Head-to-heads are filed under several categories (trader_vs, platforms,
- * clan_wars), so the shape decides, not the category. A trader against BTC or a field market is not a head-to-head.
+ * clan_wars), so the shape decides, not the category. A trader against BTC or a field market is not a head-to-head,
+ * and neither are two traders who wear the same tag (the platform or clan in brackets after the name, as in
+ * "0xumbreon (Pump.fun) or 0xiamfake (Pump.fun)"): a match of platforms or clans with one on both sides reads as a slip.
  */
 export function pickMatch(markets: readonly PredictMarket[], now: number): Match | null {
   const out: Match[] = [];
@@ -35,6 +39,8 @@ export function pickMatch(markets: readonly PredictMarket[], now: number): Match
     if (subjects.length !== 2 || subjects.some((s) => s.kind !== "trader")) continue;
     const sides = subjects.map((s) => ({ handle: text(s.handle), name: text(s.name), face: text(s.face) }));
     if (sides.some((s) => !s.handle || !s.face.startsWith("https://"))) continue;
+    const tags = sides.map((s) => TAG.exec(s.name)?.[1]?.trim().toLowerCase() ?? "");
+    if (tags[0] && tags[0] === tags[1]) continue;
     out.push({
       slug, question, closesAt: new Date(close).toISOString(), url: `https://pnl.meme/predict/${slug}`, devnet: slug.endsWith("-demo"),
       sides: sides.map((s) => ({ ...s, name: s.name || s.handle })),

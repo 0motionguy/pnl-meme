@@ -32,6 +32,14 @@ describe("pickMatch", () => {
     expect(pickMatch(skipped, NOW)).toBeNull();
   });
 
+  it("skips two traders who wear the same platform or clan, and keeps two who do not", () => {
+    const named = (handle: string, tag: string) => ({ ...subject(handle), name: `${handle} (${tag})` });
+    const same = market("same-demo", "2026-12-09T06:00:00Z", { subjects: [named("a", "Pump.fun"), named("b", "pump.fun ")] });
+    const differ = market("differ-demo", "2026-12-09T07:00:00Z", { subjects: [named("a", "Pump.fun"), named("b", "FOMO")] });
+    expect(pickMatch([same, differ], NOW)?.slug).toBe("differ-demo");
+    expect(pickMatch([same], NOW)).toBeNull();
+  });
+
   it("says when a market is not a Devnet test market, and falls back to the handle for a missing name", () => {
     const m = pickMatch([market("mainnet-match", "2026-12-09T06:00:00Z", { subjects: [{ ...subject("a"), name: "" }, subject("b")] })], NOW);
     expect(m?.devnet).toBe(false);
