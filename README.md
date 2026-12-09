@@ -248,6 +248,10 @@ Not in this repository: how PNL finds and ranks traders, its trader data beyond 
 execution, the copy trading engine, our other market sources and our internal APIs. They run at
 [pnl.meme](https://pnl.meme).
 
+## Team
+
+Built by [@itsmiroko](https://x.com/itsmiroko), PNL's founder.
+
 ## License
 
 Code: [MIT](LICENSE). The PNL name and logo, the traders' pictures, the coin images and the screenshots are not covered
