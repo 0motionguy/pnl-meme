@@ -417,7 +417,10 @@ function renderQuote() {
   html += `<div class="row"><span>Price per token</span><span>${each}</span></div>`;
   if (t && state.side === "buy") {
     html += `<div class="row"><span>Price at PNL's read</span><span>${usd(t.priceAtReadUsd, true)}</span></div>`;
-    if (solUsd && t.valueNowUsd) html += `<div class="row"><span>Share of their position</span><span>${((d.sol * solUsd * 100) / t.valueNowUsd).toFixed(2)}% of ${usd(t.valueNowUsd)}</span></div>`;
+    if (solUsd && t.valueNowUsd) {
+      const of = (d.sol * solUsd * 100) / t.valueNowUsd;
+      html += `<div class="row"><span>Share of their position</span><span>${of < 0.01 ? "< 0.01%" : of.toFixed(2) + "%"} of ${usd(t.valueNowUsd)}</span></div>`;
+    }
   }
   html += `<div class="row"><span>Route</span><span>${esc(d.venues.join(" → ")) || "—"}</span></div>`;
   const k = d.risk;
