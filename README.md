@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/pnl-badge.png" alt="PNL" width="120" />
+  <img src="docs/media/banner.png" alt="PNL: trade the traders. The live coin window with CoinGecko's candles and PNL's read line, and the copy ticket with its risk line" width="100%" />
 </p>
 
 <h1 align="center">PNL: trade the traders</h1>
