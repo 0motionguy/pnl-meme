@@ -390,7 +390,9 @@ function paintTicket() {
 async function quote() {
   if (!state.mint) return;
   const key = `${state.mint}|${state.side}|${state.sol}`;
-  $("quote").innerHTML = `<div class="row"><span>Asking the route…</span><span></span></div>`;
+  // a refresh of the same ticket keeps the last quote on screen until the new one is in; only a new size, side or coin
+  // clears it
+  if (state.last?.key !== key) $("quote").innerHTML = `<div class="row"><span>Asking the route…</span><span></span></div>`;
   const r = await fetch(`/api/ticket/${encodeURIComponent(state.mint)}?side=${state.side}&sol=${state.sol}`);
   const d = await r.json();
   if (key !== `${state.mint}|${state.side}|${state.sol}`) return;
