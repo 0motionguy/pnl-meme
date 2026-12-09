@@ -420,7 +420,7 @@ async function loadFacts(mint) {
   if (t && t.buyUsd + t.sellUsd > 0) {
     const share = (t.buyUsd / (t.buyUsd + t.sellUsd)) * 100;
     set("flow", share.toFixed(0) + "%", share >= 55 ? "up" : share <= 45 ? "down" : "");
-    set("flownote", `${t.count} trades · ${t.minutes < 60 ? t.minutes + " min" : (t.minutes / 60).toFixed(1) + " h"}`);
+    set("flownote", `${t.count} trades · ${t.minutes < 60 ? t.minutes + "m" : (t.minutes / 60).toFixed(1) + "h"}`);
   } else { set("flow", "—"); set("flownote", " "); }
   $("facts").hidden = false;
 }

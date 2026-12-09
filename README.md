@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/media/traders-copy.png" alt="The traders board with tibbiracer's ETCHY position picked: the chart draws where PNL read it, the ticket copies it at 1 SOL and warns that the size moves the price more than 2%" width="900" />
+  <img src="docs/media/traders-copy.png" alt="The traders board with tibbiracer's ETCHY position picked: the coin's market and holder figures from CoinGecko, the chart drawn where PNL read it, and the ticket copying it at 1 SOL with its risk lines" width="900" />
   <br /><sub>The live demo, 8 December: tibbiracer (#8) holds $116K of ETCHY. The chart marks where PNL read the position; the ticket copies it at 1 SOL and warns that this size moves the price 2.6%.</sub>
 </p>
 
