@@ -17,6 +17,8 @@ export type Match = {
 };
 
 const SLUG = /^[a-z0-9-]{3,120}$/;
+/** the venues a question may measure on: the ones this page names and links (Hyperliquid, Pump.fun, FOMO and PNL's own boards) */
+const VENUE = /\b(?:Hyperliquid|PNL|Pump\.fun|FOMO)\b/;
 /** the platform or clan a side's name carries in brackets at its end: "0xumbreon (Pump.fun)" */
 const TAG = /\(([^()]+)\)\s*$/;
 const text = (x: unknown) => (typeof x === "string" ? x.trim() : "");
@@ -32,7 +34,7 @@ export function pickMatch(markets: readonly PredictMarket[], now: number): Match
   const out: Match[] = [];
   for (const m of markets) {
     const slug = text(m.slug), question = text(m.question), closesAt = text(m.closesAt);
-    if (!SLUG.test(slug) || !question || question.length > 240 || /gmgn/i.test(question)) continue;
+    if (!SLUG.test(slug) || !question || question.length > 240 || !VENUE.test(question)) continue;
     const close = Date.parse(closesAt);
     if (!Number.isFinite(close) || close <= now) continue;
     const subjects = m.subjects ?? [];

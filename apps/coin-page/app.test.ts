@@ -61,7 +61,7 @@ beforeEach(() => {
     }
     if (url === "https://pnl.meme/api/v2/predict/markets") {
       return Response.json({ markets: [{
-        slug: "a-vs-b-demo", category: "platforms", question: "Who earns more: a or b?", closesAt: "2099-01-01T00:00:00Z",
+        slug: "a-vs-b-demo", category: "platforms", question: "Who earns more on Hyperliquid: a or b?", closesAt: "2099-01-01T00:00:00Z",
         subjects: [{ kind: "trader", name: "a", handle: "a", face: "https://img.example/a.jpg" }, { kind: "trader", name: "b", handle: "b", face: "https://img.example/b.jpg" }],
       }] });
     }
