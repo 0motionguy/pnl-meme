@@ -209,7 +209,7 @@
           <div class="stat"><label>HOLDERS</label><b id="holders">—</b><small id="holders7d">&nbsp;</small></div>
           <div class="stat"><label>TOP 10 HOLD</label><b id="top10">—</b><small>of the supply</small></div>
           <div class="stat"><label title="GeckoTerminal's score of the token: pool, transactions, creation, info and holders">GT SCORE</label><b id="score">—</b><small>out of 100</small></div>
-          <div class="stat"><label>MINT · FREEZE</label><b id="auth">—</b><small id="authnote">&nbsp;</small></div>
+          <div class="stat"><label id="authlabel">MINT · FREEZE</label><b id="auth">—</b><small id="authnote">&nbsp;</small></div>
           <div class="stat"><label title="Share of the dollar volume that was buying, over CoinGecko's latest trades of the coin">BUY $ SHARE</label><b id="flow">—</b><small id="flownote">&nbsp;</small></div>
         </div>
         <div class="chart" id="chart">
@@ -243,7 +243,7 @@
 
   <footer>
     <span>Market data <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">powered by CoinGecko</a> · route quotes by Jupiter</span>
-    <span>apps/coin-page · @pnl/market-core</span>
+    <span><a href="https://github.com/0motionguy/pnl-meme" target="_blank" rel="noopener">Source on GitHub</a></span>
   </footer>
 </div>
 
@@ -410,8 +410,19 @@ async function loadFacts(mint) {
   set("top10", f.top10Pct == null ? "—" : f.top10Pct.toFixed(1) + "%", f.top10Pct > 50 ? "down" : "");
   set("score", f.score == null ? "—" : f.score.toFixed(1), f.score >= 70 ? "up" : f.score != null && f.score < 40 ? "down" : "");
   const m = f.mintAuthority, z = f.freezeAuthority;
-  // the note fits one line of a fifth of the row (about 20 characters)
-  if (m === "held" && z === "held") { set("auth", "Both held", "down"); set("authnote", "can mint and freeze"); }
+  // the note fits one line of a fifth of the row (about 20 characters). When CoinGecko states neither authority, the
+  // tile shows a fact it does state: when the coin left its launchpad's curve, else how much its developer holds
+  $("authlabel").textContent = "MINT · FREEZE";
+  if (m === null && z === null && f.graduatedAt) {
+    const days = Math.max(0, Math.floor((f.asOf - f.graduatedAt) / 86_400_000));
+    $("authlabel").textContent = "GRADUATED";
+    set("auth", days === 0 ? "Today" : `${days}d ago`);
+    set("authnote", "off its launch curve");
+  } else if (m === null && z === null && f.devPct != null) {
+    $("authlabel").textContent = "DEV HOLDS";
+    set("auth", f.devPct.toFixed(1) + "%", f.devPct > 10 ? "down" : "");
+    set("authnote", "of the supply");
+  } else if (m === "held" && z === "held") { set("auth", "Both held", "down"); set("authnote", "can mint and freeze"); }
   else if (m === "held") { set("auth", "Mint held", "down"); set("authnote", "can add supply"); }
   else if (z === "held") { set("auth", "Freeze held", "down"); set("authnote", "can freeze wallets"); }
   else if (m === "renounced" && z === "renounced") { set("auth", "Renounced", "up"); set("authnote", "no mint, no freeze"); }
