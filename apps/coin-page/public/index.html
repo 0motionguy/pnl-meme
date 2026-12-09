@@ -202,7 +202,7 @@
           <div class="stat"><label>PRICE</label><b id="price">—</b></div>
           <div class="stat"><label>24H</label><b id="chg">—</b></div>
           <div class="stat"><label>MCAP</label><b id="mcap">—</b></div>
-          <div class="stat"><label>LIQ</label><b id="liq">—</b></div>
+          <div class="stat"><label title="CoinGecko's reserve across the coin's pools">LIQ</label><b id="liq">—</b></div>
           <div class="stat"><label>24H VOL</label><b id="vol">—</b></div>
         </div>
         <div class="stats facts" id="facts" hidden aria-label="Who holds the coin, from CoinGecko">
@@ -407,7 +407,7 @@ async function loadFacts(mint) {
     const d = f.holders - f.holdersBefore, days = Math.max(1, Math.round((f.asOf - f.holdersBeforeAt) / 86_400_000));
     set("holders7d", `${d >= 0 ? "+" : "−"}${n(Math.abs(d))} in ${days}d`, tone(d));
   } else set("holders7d", " ");
-  set("top10", f.top10Pct == null ? "—" : f.top10Pct.toFixed(1) + "%", f.top10Pct > 50 ? "down" : "");
+  set("top10", f.top10Pct == null ? "—" : f.top10Pct.toFixed(1) + "%", f.top10Pct > 40 ? "down" : "");
   set("score", f.score == null ? "—" : f.score.toFixed(1), f.score >= 70 ? "up" : f.score != null && f.score < 40 ? "down" : "");
   const m = f.mintAuthority, z = f.freezeAuthority;
   // the note fits one line of a fifth of the row (about 20 characters). When CoinGecko states neither authority, the
@@ -417,7 +417,7 @@ async function loadFacts(mint) {
     const days = Math.max(0, Math.floor((f.asOf - f.graduatedAt) / 86_400_000));
     $("authlabel").textContent = "GRADUATED";
     set("auth", days === 0 ? "Today" : `${days}d ago`);
-    set("authnote", "off its launch curve");
+    set("authnote", "off the curve");
   } else if (m === null && z === null && f.devPct != null) {
     $("authlabel").textContent = "DEV HOLDS";
     set("auth", f.devPct.toFixed(1) + "%", f.devPct > 10 ? "down" : "");
@@ -499,7 +499,7 @@ function renderQuote() {
     const share = (n) => n == null ? "—" : n < 0.01 ? "< 0.01%" : n.toFixed(2) + "%";
     html += `<div class="risk"><label>RISK</label>
       <div class="row"><span>Price impact</span><span class="${k.impactHigh ? "down" : ""}">${imp < 0.01 ? "< 0.01%" : imp.toFixed(2) + "%"}</span></div>
-      <div class="row"><span>Your size vs the pool</span><span>${share(k.sizeOfPoolPct)} of ${usd(k.liquidityUsd)}</span></div>
+      <div class="row"><span>Your size vs liquidity</span><span>${share(k.sizeOfPoolPct)} of ${usd(k.liquidityUsd)}</span></div>
       <div class="row"><span>Pool vs market cap</span><span>${share(k.poolOfCapPct)}</span></div>
       <div class="row"><span>24 h move</span><span class="${tone(k.change24hPct)}">${pct(k.change24hPct)}</span></div>
       <div class="row"><span>Read</span><span>${age < 60 ? age + " s ago" : Math.round(age / 60) + " min ago"}</span></div>
