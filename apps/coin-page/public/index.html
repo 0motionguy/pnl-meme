@@ -54,15 +54,15 @@
   .ghost { cursor: default; pointer-events: none; }
   .ghost .who i { width: 36px; height: 36px; border-radius: 50%; background: var(--panel-2); flex-shrink: 0; }
   .ghost .bought i { width: 18px; height: 18px; border-radius: 5px; background: var(--panel-2); flex-shrink: 0; }
-  .predict { background: linear-gradient(135deg, #15121f, #0d0d10 60%); border: 1px solid #3b2f5c; border-radius: 18px; padding: 14px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+  .predict { background: linear-gradient(135deg, #15121f, #0d0d10 60%); border: 1px solid #3b2f5c; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
   .predict label { font: 600 11px var(--mono); letter-spacing: .12em; color: #b9a3ff; }
-  .predict h3 { margin: 0; font: italic 400 26px/1.05 var(--display); letter-spacing: .01em; }
+  .predict h3 { margin: 0; font: italic 400 32px/1.02 var(--display); letter-spacing: .01em; }
   .predict p { margin: 0; color: var(--dim); font-size: 13px; line-height: 1.45; }
-  .vs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; padding: 6px 0; }
-  .vs div { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
-  .vs img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; background: var(--panel-2); border: 2px solid #3b2f5c; }
+  .vs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; align-content: center; padding: 6px 0; flex: 1 1 auto; }
+  .vs div { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
+  .vs img { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; background: var(--panel-2); border: 2px solid #3b2f5c; }
   .vs span { font: 600 13px Inter, sans-serif; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .vs i { color: var(--faint); font: italic 400 18px var(--display); }
+  .vs i { color: var(--faint); font: italic 400 26px var(--display); }
   .closes { font: 600 11px var(--mono); letter-spacing: .08em; color: var(--dim); }
   .predict a { color: #d9ccff; font: 700 12px Inter, sans-serif; letter-spacing: .06em; text-decoration: none; margin-top: auto; }
   .risk { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line-2); }
@@ -380,7 +380,7 @@ function paintBoard() {
   const m = state.match;
   const predict = m === undefined ? `<div class="predict ghost" aria-hidden="true"></div>` : m ? `
     <div class="predict">
-      <label>PNL PREDICT · TEST MARKET ON SOLANA DEVNET</label>
+      <label>PNL PREDICT · DEVNET TEST</label>
       <h3>WHO EARNS MORE?</h3>
       <div class="vs">
         <div><img src="${esc(m.sides[0].face)}" alt="" referrerpolicy="no-referrer" /><span>@${esc(m.sides[0].handle)}</span></div>
@@ -500,7 +500,7 @@ function renderQuote() {
     : `<div class="row"><span>You sell ≈</span><span>${qty(d.tokens)} $${sym}</span></div>
        <div class="row big"><span>You get</span><span class="down">${d.sol.toFixed(4)} SOL</span></div>
        <div class="row"><span>Worth</span><span>${solUsd ? usd(d.sol * solUsd) : "—"}</span></div>`;
-  html += `<div class="row"><span>Price per token</span><span>${each}</span></div>`;
+  html += `<div class="row"><span>Jupiter route price</span><span>${each}</span></div>`;
   if (t && state.side === "buy") {
     html += `<div class="row"><span>Price at PNL's read</span><span>${usd(t.priceAtReadUsd, true)}</span></div>`;
     if (solUsd && t.valueNowUsd) {
