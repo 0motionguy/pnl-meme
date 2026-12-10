@@ -60,8 +60,8 @@ signs. It holds no keys and builds no transactions.
 2. **Copy one.** Pick a trader. The page opens the coin with CoinGecko's chart and draws the price at PNL's read on it,
    with a mark at the read's time. The ticket turns into a copy: pick 0.1, 0.5, 1 or 5 SOL and it shows what you get,
    your price against the price at the read, your size as a share of theirs and the route.
-3. **See the risk of your size.** Under every quote: the price impact, your size against the pool, the pool against the
-   market cap, the coin's 24 h move and the age of the read. Past 2% impact the ticket says so in red. See
+3. **See the risk of your size.** Under every quote: the price impact, your size against the coin's liquidity (its top
+   pool's reserve), the pool against the market cap, the coin's 24 h move and the age of the read. Past 2% impact the ticket says so in red. See
    [The risk line](#the-risk-line).
 4. **Trade any coin.** Paste a Solana mint address. BUY or SELL at the same four sizes, each quoted live.
 5. **Call it on PNL Predict.** The board carries a live trader head-to-head from [PNL Predict](https://pnl.meme/predict):
@@ -128,6 +128,7 @@ for this repository from 8 December.
 | The risk line on every quote | [`risk.ts`](apps/coin-page/risk.ts) |
 | The live PNL Predict head-to-head | [`predict.ts`](apps/coin-page/predict.ts) |
 | The page: board, chart with the read drawn on it, copy ticket, phone layout | [`public/index.html`](apps/coin-page/public/index.html) |
+| The coin's facts row: the words and colours of its five figures, tested | [`public/facts-view.js`](apps/coin-page/public/facts-view.js) |
 | The same app on Cloudflare Workers, live at [trade.pnl.social](https://trade.pnl.social) | [`worker.ts`](apps/coin-page/worker.ts), [`wrangler.jsonc`](apps/coin-page/wrangler.jsonc) |
 | One engine for every market read: quotes and candles, per chain, through a router | [`packages/market-core/src/index.ts`](packages/market-core/src/index.ts), [`router.ts`](packages/market-core/src/router.ts) |
 | The CoinGecko source: batch quotes, token candles, the top-pool fallback, plan-aware batching | [`coingecko.ts`](packages/market-core/src/coingecko.ts) |
@@ -211,7 +212,7 @@ Needs Node 22.18 or newer (it runs TypeScript directly) and a CoinGecko API key.
 ```sh
 npm install
 cp .env.example .env
-npm test                                     # 114 tests, offline
+npm test                                     # 123 tests, offline
 npm run typecheck
 npm run coin-page                            # the page, port 4400
 npm run positions                            # re-read the six positions from PNL's public feed (writes positions.json)
@@ -237,7 +238,8 @@ JOB (DogWifJob)  9Pq7aLAbhDG2tTnS22cm6kuysZVcZpLFE368HWuypump
 
 The tests cover the router's ordering and merging, the CoinGecko parsers (a 120-digit figure included), the pool
 fallback, budgets and cooldowns, key redaction, redirects, the candle refresh, and the page's own logic: picking the
-positions, marking them, the risk rules, the Predict pick and every route, against recorded response shapes.
+positions, marking them, the risk rules, the coin facts row's words and colours, the Predict pick and every route,
+against recorded response shapes.
 
 ## What is open and what is not
 

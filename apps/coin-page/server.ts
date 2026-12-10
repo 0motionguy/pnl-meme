@@ -23,8 +23,8 @@ const { positions } = JSON.parse(await readFile(new URL("positions.json", here),
 const api = createApp({ apiKey, plan: process.env.COINGECKO_PLAN, rpcUrl: process.env.SOLANA_RPC_URL, positions });
 
 /** The files under public/ the page uses; nothing else on disk is reachable */
-const TYPES: Record<string, string> = { html: "text/html; charset=utf-8", png: "image/png", jpg: "image/jpeg", webp: "image/webp" };
-const STATIC = /^\/(?:index\.html|logo\.png|faces\/[a-z0-9_]+\.(?:jpg|png|webp))$/;
+const TYPES: Record<string, string> = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", png: "image/png", jpg: "image/jpeg", webp: "image/webp" };
+const STATIC = /^\/(?:index\.html|facts-view\.js|logo\.png|faces\/[a-z0-9_]+\.(?:jpg|png|webp))$/;
 
 createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", `http://127.0.0.1:${PORT}`);

@@ -50,6 +50,10 @@
   .bought b { color: var(--text); font-weight: 600; }
   .pnl { font: 400 30px/1 var(--display); font-variant-numeric: tabular-nums; }
   .pnl small { display: block; font: 500 12px Inter, sans-serif; color: var(--dim); margin-top: 6px; }
+  /* until the positions arrive, cards of the same shape hold the board's place, so nothing under it moves */
+  .ghost { cursor: default; pointer-events: none; }
+  .ghost .who i { width: 36px; height: 36px; border-radius: 50%; background: var(--panel-2); flex-shrink: 0; }
+  .ghost .bought i { width: 18px; height: 18px; border-radius: 5px; background: var(--panel-2); flex-shrink: 0; }
   .predict { background: linear-gradient(135deg, #15121f, #0d0d10 60%); border: 1px solid #3b2f5c; border-radius: 18px; padding: 14px; display: grid; gap: 10px; align-content: start; min-width: 0; }
   .predict label { font: 600 11px var(--mono); letter-spacing: .12em; color: #b9a3ff; }
   .predict h3 { margin: 0; font: italic 400 26px/1.05 var(--display); letter-spacing: .01em; }
@@ -95,9 +99,11 @@
   .tip { position: absolute; top: 12px; left: 20px; right: 20px; font: 12px var(--mono); color: var(--dim); pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tip b { color: var(--text); font-weight: 600; }
   .tip span { white-space: nowrap; }
+  .tip i { font-style: normal; }
   .strip { display: flex; gap: 12px; align-items: center; padding: 12px 22px; background: linear-gradient(90deg, var(--blue) 0 var(--split), var(--red) var(--split) 100%); font: 600 12px var(--mono); letter-spacing: .06em; }
   .strip img { height: 22px; display: block; flex-shrink: 0; }
   .strip span { max-width: calc(var(--split) - 70px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .strip i { font-style: normal; }
 
   .ticket { background: var(--panel); border: 1px solid var(--line-2); border-radius: 22px; padding: 22px; align-self: start; position: sticky; top: 16px; }
   .ticket h2 { margin: 0; font: italic 400 28px/1 var(--display); letter-spacing: .02em; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
@@ -153,14 +159,27 @@
     .pick input { width: 100%; max-width: none; }
     .frames { margin-left: 80px; }
     .coin { flex-wrap: wrap; }
-    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    /* five figures on two columns: the first (price, holders) leads across the row, the other four sit two by two */
-    .stat:first-child { grid-column: span 2; }
-    .stat:nth-child(2), .stat:nth-child(4) { border-left: 0; }
-    .stat:nth-child(n+2) { border-top: 1px solid var(--line); }
+    /* the two rows of figures become one grid of two columns: ten figures sit two by two and none stands alone; when
+       CoinGecko has no facts for the coin, price leads across and the other four sit two by two */
+    .figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .figs > .stats { display: contents; }
+    .figs .stat { border-left: 0; border-top: 1px solid var(--line); }
+    .figs .stat b, .figs .stats.facts b { font-size: 26px; }
+    .figs .stats:not(.facts) .stat:first-child { grid-column: span 2; border-top: 0; }
+    .figs .stats:not(.facts) .stat:nth-child(odd):not(:first-child) { border-left: 1px solid var(--line); }
+    .figs.full .stats:not(.facts) .stat:first-child { grid-column: auto; }
+    .figs.full .stats:not(.facts) .stat:nth-child(2) { border-top: 0; }
+    .figs.full .stats:not(.facts) .stat:nth-child(odd):not(:first-child) { border-left: 0; }
+    .figs.full .stats:not(.facts) .stat:nth-child(even), .figs.full .facts .stat:nth-child(odd) { border-left: 1px solid var(--line); }
     .chart { height: 340px; }
     .tip { white-space: normal; line-height: 1.6; }
+    /* on the phone the figures wrap; space keeps them apart, so no line starts or ends on a dot */
+    .tip i { display: none; }
+    .tip span { margin-right: 8px; }
     .strip { font-size: 10px; padding: 12px 16px; }
+    /* the strip keeps the source and the time on the blue; the candle count goes */
+    .strip i { display: none; }
+    .strip span { max-width: calc(var(--split) - 56px); }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -185,7 +204,15 @@
     <h2>WHO'S WINNING</h2>
     <span id="boardnote">Open positions of ranked PNL traders as PNL read them, marked to now by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko</a>. Pick one to copy it.</span>
   </div>
-  <section class="board" id="board" aria-label="Traders"></section>
+  <section class="board" id="board" aria-label="Traders">
+    <div class="trader ghost" aria-hidden="true"><div class="who"><i></i><div><b>&nbsp;</b><small>&nbsp;</small></div></div><div class="bought"><i></i>&nbsp;</div><div class="bought">&nbsp;</div><div class="pnl">&nbsp;<small>&nbsp;</small></div></div>
+    <div class="trader ghost" aria-hidden="true"><div class="who"><i></i><div><b>&nbsp;</b><small>&nbsp;</small></div></div><div class="bought"><i></i>&nbsp;</div><div class="bought">&nbsp;</div><div class="pnl">&nbsp;<small>&nbsp;</small></div></div>
+    <div class="trader ghost" aria-hidden="true"><div class="who"><i></i><div><b>&nbsp;</b><small>&nbsp;</small></div></div><div class="bought"><i></i>&nbsp;</div><div class="bought">&nbsp;</div><div class="pnl">&nbsp;<small>&nbsp;</small></div></div>
+    <div class="trader ghost" aria-hidden="true"><div class="who"><i></i><div><b>&nbsp;</b><small>&nbsp;</small></div></div><div class="bought"><i></i>&nbsp;</div><div class="bought">&nbsp;</div><div class="pnl">&nbsp;<small>&nbsp;</small></div></div>
+    <div class="trader ghost" aria-hidden="true"><div class="who"><i></i><div><b>&nbsp;</b><small>&nbsp;</small></div></div><div class="bought"><i></i>&nbsp;</div><div class="bought">&nbsp;</div><div class="pnl">&nbsp;<small>&nbsp;</small></div></div>
+    <div class="trader ghost" aria-hidden="true"><div class="who"><i></i><div><b>&nbsp;</b><small>&nbsp;</small></div></div><div class="bought"><i></i>&nbsp;</div><div class="bought">&nbsp;</div><div class="pnl">&nbsp;<small>&nbsp;</small></div></div>
+    <div class="predict ghost" aria-hidden="true"></div>
+  </section>
 
   <main>
     <section class="window" aria-label="Coin">
@@ -200,6 +227,7 @@
             <button type="button" data-tf="1h">1H</button><button type="button" data-tf="4h">4H</button>
           </div>
         </div>
+        <div class="figs full" id="figs">
         <div class="stats">
           <div class="stat"><label>PRICE</label><b id="price">—</b></div>
           <div class="stat"><label>24H</label><b id="chg">—</b></div>
@@ -207,12 +235,13 @@
           <div class="stat"><label title="The reserve of the coin's top pool on CoinGecko, as GeckoTerminal shows it">LIQ</label><b id="liq">—</b></div>
           <div class="stat"><label>24H VOL</label><b id="vol">—</b></div>
         </div>
-        <div class="stats facts" id="facts" hidden aria-label="Who holds the coin, from CoinGecko">
+        <div class="stats facts" id="facts" aria-label="Who holds the coin, from CoinGecko">
           <div class="stat"><label>HOLDERS</label><b id="holders">—</b><small id="holders7d">&nbsp;</small></div>
           <div class="stat"><label>TOP 10 HOLD</label><b id="top10">—</b><small>of the supply</small></div>
           <div class="stat"><label title="GeckoTerminal's score of the token: pool, transactions, creation, info and holders">GT SCORE</label><b id="score">—</b><small>out of 100</small></div>
           <div class="stat"><label id="authlabel">MINT · FREEZE</label><b id="auth">—</b><small id="authnote">&nbsp;</small></div>
           <div class="stat"><label title="Share of the dollar volume that was buying, over CoinGecko's latest trades of the coin">BUY $ SHARE</label><b id="flow">—</b><small id="flownote">&nbsp;</small></div>
+        </div>
         </div>
         <div class="chart" id="chart">
           <canvas id="cv" role="img" aria-label="Price candles"></canvas>
@@ -250,6 +279,7 @@
 </div>
 
 <script type="module">
+import { factCells, BLANK } from "/facts-view.js";
 const SIZES = ["0.1", "0.5", "1", "5"];
 const $ = (id) => document.getElementById(id);
 const urlMint = new URLSearchParams(location.search).get("mint");
@@ -321,7 +351,11 @@ function pick(t) {
 // ── the traders board ──
 async function loadBoard() {
   const r = await fetch("/api/traders");
-  if (!r.ok) { $("boardnote").textContent = "The traders could not be marked just now."; return; }
+  if (!r.ok) {
+    $("boardnote").textContent = "The traders could not be marked just now.";
+    if (!state.traders.length) $("board").innerHTML = ""; // the placeholder cards go; a board already shown stays
+    return;
+  }
   state.traders = (await r.json()).positions;
   if (!state.mint && state.traders[0]) { pick(state.traders[0]); return; }
   paintBoard(); draw(); paintTicket(); renderQuote();
@@ -334,7 +368,9 @@ async function loadPredict() {
 }
 
 function paintBoard() {
-  const cards = state.traders.map((t) => `
+  // until the positions arrive the placeholder cards stay, so a Predict card that lands first moves nothing
+  const ghosts = [...$("board").querySelectorAll(".trader.ghost")].map((g) => g.outerHTML).join("");
+  const cards = !state.traders.length ? ghosts : state.traders.map((t) => `
     <button class="trader" type="button" data-id="${esc(t.id)}" aria-pressed="${t.id === state.trader && t.mint === state.mint}">
       <div class="who"><img src="${face(t)}" alt="" /><div style="min-width:0"><b>@${esc(t.handle)}</b><small>#${t.rank} ${esc(t.board)} ON PNL</small></div></div>
       <div class="bought">${t.coinImage ? `<img src="${esc(t.coinImage)}" alt="" />` : ""}<b>$${esc(t.coin)}</b> · HOLDS <b>${usd(t.valueNowUsd)}</b> NOW</div>
@@ -342,7 +378,7 @@ function paintBoard() {
       <div class="pnl ${tone(t.movePct)}">${pct(t.movePct)}<small>${whole(t.changeUsd)} since PNL's read, if still held</small></div>
     </button>`).join("");
   const m = state.match;
-  const predict = m === undefined ? "" : m ? `
+  const predict = m === undefined ? `<div class="predict ghost" aria-hidden="true"></div>` : m ? `
     <div class="predict">
       <label>PNL PREDICT · TEST MARKET ON SOLANA DEVNET</label>
       <h3>WHO EARNS MORE?</h3>
@@ -388,7 +424,8 @@ async function load() {
   $("liq").textContent = usd(q?.liquidityUsd);
   $("vol").textContent = usd(q?.volume24hUsd);
   const t = d.asOf ? new Date(d.asOf) : null;
-  $("asof").textContent = `${d.candles.length} × ${state.tf.toUpperCase()} · COINGECKO${t ? " · " + t.toISOString().slice(11, 16) + " UTC" : ""}`;
+  // every part is a number or a fixed word, so the markup carries nothing from upstream
+  $("asof").innerHTML = `<i>${Number(d.candles.length)} × ${state.tf === "4h" ? "4H" : "1H"} · </i>COINGECKO${t ? " · " + t.toISOString().slice(11, 16) + " UTC" : ""}`;
   document.title = q ? `$${q.symbol} · PNL` : "PNL";
   paintTicket(); draw(); renderQuote();
   if (state.factsMint !== state.mint) loadFacts(state.mint);
@@ -397,45 +434,22 @@ async function load() {
 /** The coin's facts from CoinGecko: holders now and a week back, top-10 share, score, authorities, how the latest trades lean */
 async function loadFacts(mint) {
   state.factsMint = mint;
-  $("facts").hidden = true;
+  const set = (id, text, cls = "") => { $(id).textContent = text; $(id).className = cls; };
+  // the row keeps its place while it loads, in dashes, so nothing under it moves; a coin's figures never show under
+  // another's. It leaves only when CoinGecko answers with no facts at all.
+  for (const id of ["holders", "top10", "score", "auth", "flow"]) set(id, "—");
+  for (const id of ["holders7d", "authnote", "flownote"]) set(id, BLANK);
+  $("authlabel").textContent = "MINT · FREEZE";
   let f = null;
   try { const r = await fetch(`/api/facts/${encodeURIComponent(mint)}`); if (r.ok) f = (await r.json()).facts; } catch {}
   if (mint !== state.mint) return;
-  if (!f) { state.factsMint = null; return; }
-  const set = (id, text, cls = "") => { $(id).textContent = text; $(id).className = cls; };
-  const n = (v) => v.toLocaleString("en-US");
-  set("holders", f.holders == null ? "—" : n(f.holders));
-  if (f.holders != null && f.holdersBefore != null) {
-    const d = f.holders - f.holdersBefore, days = Math.max(1, Math.round((f.asOf - f.holdersBeforeAt) / 86_400_000));
-    set("holders7d", `${d >= 0 ? "+" : "−"}${n(Math.abs(d))} in ${days}d`, tone(d));
-  } else set("holders7d", " ");
-  set("top10", f.top10Pct == null ? "—" : f.top10Pct.toFixed(1) + "%", f.top10Pct > 40 ? "down" : "");
-  set("score", f.score == null ? "—" : f.score.toFixed(1), f.score >= 70 ? "up" : f.score != null && f.score < 40 ? "down" : "");
-  const m = f.mintAuthority, z = f.freezeAuthority;
-  // the note fits one line of a fifth of the row (about 20 characters). When CoinGecko states neither authority, the
-  // tile shows a fact it does state: when the coin left its launchpad's curve, else how much its developer holds
-  $("authlabel").textContent = "MINT · FREEZE";
-  if (m === null && z === null && f.graduatedAt) {
-    const days = Math.max(0, Math.floor((f.asOf - f.graduatedAt) / 86_400_000));
-    $("authlabel").textContent = "GRADUATED";
-    set("auth", days === 0 ? "Today" : `${days}d ago`);
-    set("authnote", "off the curve");
-  } else if (m === null && z === null && f.devPct != null) {
-    $("authlabel").textContent = "DEV HOLDS";
-    set("auth", f.devPct.toFixed(1) + "%", f.devPct > 10 ? "down" : "");
-    set("authnote", "of the supply");
-  } else if (m === "held" && z === "held") { set("auth", "Both held", "down"); set("authnote", "can mint and freeze"); }
-  else if (m === "held") { set("auth", "Mint held", "down"); set("authnote", "can add supply"); }
-  else if (z === "held") { set("auth", "Freeze held", "down"); set("authnote", "can freeze wallets"); }
-  else if (m === "renounced" && z === "renounced") { set("auth", "Renounced", "up"); set("authnote", "no mint, no freeze"); }
-  else { set("auth", "—"); set("authnote", "not reported"); }
-  const t = f.trades;
-  if (t && t.buyUsd + t.sellUsd > 0) {
-    const share = (t.buyUsd / (t.buyUsd + t.sellUsd)) * 100;
-    set("flow", share.toFixed(0) + "%", share >= 55 ? "up" : share <= 45 ? "down" : "");
-    set("flownote", `${t.count} trades · ${t.minutes < 60 ? t.minutes + "m" : (t.minutes / 60).toFixed(1) + "h"}`);
-  } else { set("flow", "—"); set("flownote", " "); }
-  $("facts").hidden = false;
+  if (!f) { state.factsMint = null; $("facts").hidden = true; $("figs").classList.remove("full"); return; }
+  // the words are facts-view.js's, tested in facts-view.test.ts
+  const c = factCells(f);
+  for (const id of ["holders", "holders7d", "top10", "score", "auth", "flow"]) set(id, c[id].text, c[id].tone);
+  $("authlabel").textContent = c.authLabel;
+  set("authnote", c.authNote); set("flownote", c.flowNote);
+  $("facts").hidden = false; $("figs").classList.add("full");
 }
 
 // ── the ticket ──
@@ -581,8 +595,9 @@ function draw() {
   ctx.strokeStyle = lc; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(padL, ly); ctx.lineTo(padL + W, ly); ctx.stroke(); ctx.setLineDash([]);
   tag(last.c, lc, "#000", usd(last.c, true));
   const b = bars[hover >= 0 ? hover : bars.length - 1], d = new Date(b.t);
-  // each label stays on the line of its figure when the phone wraps the line
-  $("tip").innerHTML = `<span>${d.toISOString().slice(0, 16).replace("T", " ")} UTC</span> · <span>O <b>${usd(b.o, true)}</b></span> <span>H <b>${usd(b.h, true)}</b></span> <span>L <b>${usd(b.l, true)}</b></span> <span>C <b>${usd(b.c, true)}</b></span> · <span>VOL <b>${usd(b.v)}</b></span>`;
+  // each label stays on the line of its figure when the phone wraps the line, and a dot rides with what it introduces,
+  // so no line ends on a dot
+  $("tip").innerHTML = `<span>${d.toISOString().slice(0, 16).replace("T", " ")} UTC</span> <span><i>· </i>O <b>${usd(b.o, true)}</b></span> <span>H <b>${usd(b.h, true)}</b></span> <span>L <b>${usd(b.l, true)}</b></span> <span>C <b>${usd(b.c, true)}</b></span> <span><i>· </i>VOL <b>${usd(b.v)}</b></span>`;
   draw.geom = { padL, step, n: bars.length };
 }
 cv.addEventListener("pointermove", (e) => {
