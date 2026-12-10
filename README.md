@@ -23,7 +23,7 @@
 
 <p align="center">
   <img src="docs/media/traders-copy.png" alt="The traders board with tibbiracer's ETCHY position picked: the coin's market and holder figures from CoinGecko, the chart drawn where PNL read it, and the ticket copying it at 1 SOL with its risk lines" width="900" />
-  <br /><sub>The live demo, 8 December: tibbiracer (#8) holds $116K of ETCHY. The chart marks where PNL read the position; the ticket copies it at 1 SOL and warns that this size moves the price 2.6%.</sub>
+  <br /><sub>The live demo, 10 December 10:04 UTC: tibbiracer (#8) holds $128.9K of ETCHY, +21.20% since PNL's read. The chart marks where PNL read the position; the ticket copies it at 1 SOL: under 0.01% price impact, 0.04% of the coin's $140.6K liquidity.</sub>
 </p>
 
 ---
@@ -77,7 +77,7 @@ signs. It holds no keys and builds no transactions.
   &nbsp;
   <img src="docs/media/coin-page-phone.png" alt="The traders board and coin page on a phone" width="250" />
   &nbsp;
-  <img src="docs/media/predict.png" alt="The PNL Predict card: who earns more, two traders, the close time" width="300" />
+  <img src="docs/media/predict.png" alt="The PNL Predict card: who earns more on Hyperliquid, eztic (Pump.fun #1) or grifterthegoat (FOMO #1), picks close 11 Dec 03:00 UTC" width="300" />
 </p>
 
 ## How the numbers are made
@@ -226,6 +226,9 @@ cd apps/coin-page
 npx wrangler@4 secret put COINGECKO_API_KEY
 npx wrangler@4 deploy                         # add --var COINGECKO_PLAN:pro for a Pro or Analyst key
 ```
+
+trade.pnl.social is this Worker, deployed from this branch with a paid key and `--var COINGECKO_PLAN:pro`: a paid key sent
+to the Demo root is refused (CoinGecko error 10010), so the plan must match the key.
 
 Real output of the example (Pro key, 8 December 2026):
 
