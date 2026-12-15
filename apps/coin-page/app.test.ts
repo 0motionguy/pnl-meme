@@ -3,8 +3,8 @@ import { createApp, SOL } from "./app.ts";
 import type { Position } from "./positions.ts";
 
 /**
- * The coin page's API end to end, offline: `fetch` is a fake that answers CoinGecko, the Solana RPC, Jupiter and PNL
- * Predict from tables, and records what was asked. No request leaves the process.
+ * The coin page's API end to end, offline: `fetch` is a fake that answers CoinGecko, the Solana RPC, Jupiter and PNL's
+ * perps board from tables, and records what was asked. No request leaves the process.
  */
 const COIN = "HcRLc9F6ZbNbBrTm5k9V3LdfhbJbYSDuN5LnaHTTpump";
 const COIN2 = "GM8Eys3xRZTyfK4qgVqGxdVyWJJfYRCbqgyw9dnQpump";
@@ -59,10 +59,10 @@ beforeEach(() => {
       const out = amount < 1e9 ? Math.round((amount / 1e10) * 495_000_000) : 495_000_000;
       return Response.json({ inAmount: q.get("amount"), outAmount: String(out), priceImpactPct: "0.9", routePlan: [] });
     }
-    if (url === "https://pnl.meme/api/v2/predict/markets") {
-      return Response.json({ markets: [{
-        slug: "a-vs-b-demo", category: "platforms", question: "Who earns more on Hyperliquid: a or b?", closesAt: "2099-01-01T00:00:00Z",
-        subjects: [{ kind: "trader", name: "a", handle: "a", face: "https://img.example/a.jpg" }, { kind: "trader", name: "b", handle: "b", face: "https://img.example/b.jpg" }],
+    if (url === "https://pnl.meme/api/v2/traders?tab=perps&window=7d") {
+      return Response.json({ rows: [{
+        rank: 1, handle: "NMTD8", xUsername: "NMTD8", avatarUrl: "https://img.example/n.webp", pnl: { "7D": 1186489.9 }, pnlAt: "2026-12-15T09:35:58.751Z",
+        holdings: [{ tok: "BTC L" }], perps: { ruler: "Hyperliquid", passport: "/passport/perps:0xf517639a8872e756ac98d3c65507d2ebc25cc032" },
       }] });
     }
     if (init?.method === "POST") {
@@ -159,14 +159,19 @@ describe("/api/facts", () => {
   });
 });
 
-describe("/api/predict", () => {
-  it("serves one live head-to-head with its own page", async () => {
-    const { body } = await get(app(), "/api/predict");
-    expect(body.match).toMatchObject({ slug: "a-vs-b-demo", url: "https://pnl.meme/predict/a-vs-b-demo", devnet: true });
+describe("/api/perps", () => {
+  it("serves the top of the perps board with each trader's passport, and reads the board once for repeats", async () => {
+    const h = app();
+    const { status, body } = await get(h, "/api/perps");
+    expect(status).toBe(200);
+    expect(body).toMatchObject({ window: "7d", traders: [{ rank: 1, handle: "NMTD8", venue: "Hyperliquid", pnl7dUsd: 1186489.9, position: { coin: "BTC", side: "LONG" } }] });
+    expect(body.traders[0].profile).toMatch(/^https:\/\/pnl\.meme\/passport\/perps:0x/);
+    await get(h, "/api/perps");
+    expect(asked.filter((a) => a.url.startsWith("https://pnl.meme/api/v2/traders"))).toHaveLength(1);
   });
 
-  it("answers 502, not a stack, when the market list cannot be read", async () => {
+  it("answers 502, not a stack, when the board cannot be read", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("down"); }));
-    expect(await get(app(), "/api/predict")).toEqual({ status: 502, body: { error: "the market could not be read just now" } });
+    expect(await get(app(), "/api/perps")).toEqual({ status: 502, body: { error: "the market could not be read just now" } });
   });
 });

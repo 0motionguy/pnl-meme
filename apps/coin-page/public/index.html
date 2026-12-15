@@ -27,16 +27,20 @@
   header.top img { height: 30px; display: block; }
   .crumb { font-family: var(--display); font-size: 20px; letter-spacing: .02em; }
   .crumb small { color: var(--dim); font-family: Inter, sans-serif; font-size: 13px; margin-left: 8px; letter-spacing: 0; }
-  .pick { margin-left: auto; }
-  .pick input { width: 330px; max-width: 86vw; background: var(--panel-2); color: var(--text); border: 1px solid var(--line-2); border-radius: 10px; padding: 9px 12px; font: 13px var(--mono); }
+  /* where the full product lives: the app, its two leaderboards */
+  .links { display: flex; gap: 6px; margin-left: auto; }
+  .links a { color: var(--dim); font: 600 11px var(--mono); letter-spacing: .08em; text-decoration: none; border: 1px solid var(--line-2); border-radius: 8px; padding: 7px 10px; white-space: nowrap; }
+  @media (hover: hover) and (pointer: fine) { .links a:hover { color: var(--text); border-color: #6a6a74; } }
+  .pick input { width: 300px; max-width: 86vw; background: var(--panel-2); color: var(--text); border: 1px solid var(--line-2); border-radius: 10px; padding: 9px 12px; font: 13px var(--mono); }
 
   /* the traders board */
   .board-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 22px 0 12px; flex-wrap: wrap; }
   .board-head h2 { margin: 0; font: italic 400 26px/1 var(--display); letter-spacing: .02em; }
   .board-head span { color: var(--dim); font-size: 13px; }
   .board-head span a { color: var(--text); }
-  .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.15fr); gap: 12px; }
-  .board .predict { grid-column: 4; grid-row: 1 / span 2; }
+  /* the memecoin board and, beside it, the perps traders */
+  .deck { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 12px; }
+  .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-content: start; }
   .trader { text-align: left; color: inherit; font: inherit; background: var(--panel); border: 1px solid var(--line-2); border-radius: 18px; padding: 14px; cursor: pointer; display: grid; gap: 10px; min-width: 0; transition: border-color .12s, background .12s, transform .1s; }
   .trader:active { transform: scale(.985); }
   .trader[aria-pressed="true"] { border-color: #fff; background: #131318; }
@@ -54,17 +58,28 @@
   .ghost { cursor: default; pointer-events: none; }
   .ghost .who i { width: 36px; height: 36px; border-radius: 50%; background: var(--panel-2); flex-shrink: 0; }
   .ghost .bought i { width: 18px; height: 18px; border-radius: 5px; background: var(--panel-2); flex-shrink: 0; }
-  .predict { background: linear-gradient(135deg, #15121f, #0d0d10 60%); border: 1px solid #3b2f5c; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-  .predict label { font: 600 11px var(--mono); letter-spacing: .12em; color: #b9a3ff; }
-  .predict h3 { margin: 0; font: italic 400 32px/1.02 var(--display); letter-spacing: .01em; }
-  .predict p { margin: 0; color: var(--dim); font-size: 13px; line-height: 1.45; }
-  .vs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; align-content: center; padding: 6px 0; flex: 1 1 auto; }
-  .vs div { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
-  .vs img { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; background: var(--panel-2); border: 2px solid #3b2f5c; }
-  .vs span { font: 600 13px Inter, sans-serif; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .vs i { color: var(--faint); font: italic 400 26px var(--display); }
-  .closes { font: 600 11px var(--mono); letter-spacing: .08em; color: var(--dim); }
-  .predict a { color: #d9ccff; font: 700 12px Inter, sans-serif; letter-spacing: .06em; text-decoration: none; margin-top: auto; }
+  .perps { background: linear-gradient(160deg, #0b1533, #0d0d10 55%); border: 1px solid #22356b; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .perps > label { font: 600 11px var(--mono); letter-spacing: .12em; color: #8fb0ff; }
+  .perps h3 { margin: 0; font: italic 400 26px/1 var(--display); letter-spacing: .02em; }
+  .perps ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .perps li a, .perps li > div { display: grid; grid-template-columns: 24px 30px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 44px; padding: 4px 6px; border-radius: 10px; color: inherit; text-decoration: none; }
+  @media (hover: hover) and (pointer: fine) { .perps li a:hover { background: rgba(255,255,255,.05); } }
+  .perps .rk { font: 600 12px var(--mono); color: var(--dim); }
+  .perps li img, .perps li i { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; background: var(--panel-2); }
+  .perps .nm { min-width: 0; }
+  .perps .nm b { display: block; font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .perps .nm small { display: block; font: 600 10px var(--mono); letter-spacing: .06em; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .perps .pl { font: 400 20px/1 var(--display); font-variant-numeric: tabular-nums; text-align: right; }
+  .perps .pl small { display: block; font: 600 10px var(--mono); letter-spacing: .06em; color: var(--dim); margin-top: 3px; }
+  .closes { font: 11px var(--mono); color: var(--faint); line-height: 1.5; }
+  .perps > a { color: #fff; font: 700 12px Inter, sans-serif; letter-spacing: .06em; text-decoration: none; margin-top: auto; padding-top: 4px; }
+  .copying b a { color: inherit; }
+  /* what a viewer can do with a trader: copy their buy (the ticket below) or follow, predict, trade perps on pnl.meme */
+  .acts { display: none; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+  .acts.on { display: grid; }
+  .acts b, .acts a { display: flex; align-items: center; justify-content: center; height: 34px; border-radius: 10px; border: 1px solid var(--line-2); font: 700 11px var(--mono); letter-spacing: .06em; color: var(--text); text-decoration: none; white-space: nowrap; }
+  .acts b { background: #fff; color: #000; border-color: #fff; }
+  @media (hover: hover) and (pointer: fine) { .acts a:hover { border-color: #6a6a74; background: var(--panel-2); } }
   .risk { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line-2); }
   .risk > label { display: block; font: 600 11px var(--mono); letter-spacing: .12em; color: var(--dim); margin-bottom: 2px; }
   .warn { color: var(--down); font-size: 12px; margin-top: 4px; }
@@ -144,18 +159,20 @@
 
   @media (max-width: 1180px) {
     .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .board .predict { grid-column: span 2; grid-row: auto; }
+    .deck { grid-template-columns: minmax(0, 1fr) 320px; }
+    /* the panel's label names the venue; a narrow row keeps the side and the coin whole */
+    .perps .nm small .v { display: none; }
+    .links { margin-left: 0; }
   }
   @media (max-width: 980px) { main { grid-template-columns: 1fr; } .ticket { position: static; } }
+  @media (max-width: 760px) { .deck { grid-template-columns: 1fr; } }
   @media (max-width: 680px) {
     .board { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 78%; align-items: start; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding-bottom: 6px; }
-    .trader, .predict { scroll-snap-align: start; }
-    .board .predict { grid-column: auto; grid-row: auto; gap: 6px; padding: 12px 14px; }
-    .predict p { display: none; }
-    .vs { padding: 0; }
-    .vs img { width: 40px; height: 40px; }
-    .crumb small { display: none; }
-    .pick { margin-left: 0; width: 100%; }
+    .trader { scroll-snap-align: start; }
+    .crumb small { display: block; margin: 4px 0 0; font-size: 11px; }
+    .links { width: 100%; }
+    .links a { flex: 1; text-align: center; padding: 9px 4px; font-size: 10px; }
+    .pick { width: 100%; }
     .pick input { width: 100%; max-width: none; }
     .frames { margin-left: 80px; }
     .coin { flex-wrap: wrap; }
@@ -194,7 +211,12 @@
 <div class="wrap">
   <header class="top">
     <img src="/logo.png" alt="PNL" />
-    <div class="crumb">TRADE THE TRADERS <small>markets by CoinGecko · Solana</small></div>
+    <div class="crumb">TRADE THE TRADERS <small>MEMES | PERPS | TRADERS | LIVE MARKETS</small></div>
+    <nav class="links" aria-label="PNL">
+      <a href="https://pnl.meme" target="_blank" rel="noopener">FULL APP ↗</a>
+      <a href="https://pnl.meme/traders" target="_blank" rel="noopener">SPOT BOARD ↗</a>
+      <a href="https://pnl.meme/traders?source=perps" target="_blank" rel="noopener">PERPS BOARD ↗</a>
+    </nav>
     <form class="pick" id="pick" autocomplete="off">
       <input id="mint" name="mint" aria-label="Open any Solana coin by its mint address" placeholder="Or paste any Solana mint address" spellcheck="false" />
     </form>
@@ -202,17 +224,25 @@
 
   <div class="board-head">
     <h2>WHO'S WINNING</h2>
-    <span id="boardnote">Open positions of ranked PNL traders as PNL read them, marked to now by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko</a>. Pick one to copy it.</span>
+    <span id="boardnote">Open positions of ranked PNL traders as PNL read them, marked to now by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko</a>. Pick a trader: copy their buy, follow them, predict, or go perps.</span>
   </div>
-  <section class="board" id="board" aria-label="Traders">
+  <div class="deck">
+  <section class="board" id="board" aria-label="Memecoin traders">
     <div class="trader ghost" aria-hidden="true"><div class="who"><i></i><div><b>&nbsp;</b><small>&nbsp;</small></div></div><div class="bought"><i></i>&nbsp;</div><div class="bought">&nbsp;</div><div class="pnl">&nbsp;<small>&nbsp;</small></div></div>
     <div class="trader ghost" aria-hidden="true"><div class="who"><i></i><div><b>&nbsp;</b><small>&nbsp;</small></div></div><div class="bought"><i></i>&nbsp;</div><div class="bought">&nbsp;</div><div class="pnl">&nbsp;<small>&nbsp;</small></div></div>
     <div class="trader ghost" aria-hidden="true"><div class="who"><i></i><div><b>&nbsp;</b><small>&nbsp;</small></div></div><div class="bought"><i></i>&nbsp;</div><div class="bought">&nbsp;</div><div class="pnl">&nbsp;<small>&nbsp;</small></div></div>
     <div class="trader ghost" aria-hidden="true"><div class="who"><i></i><div><b>&nbsp;</b><small>&nbsp;</small></div></div><div class="bought"><i></i>&nbsp;</div><div class="bought">&nbsp;</div><div class="pnl">&nbsp;<small>&nbsp;</small></div></div>
     <div class="trader ghost" aria-hidden="true"><div class="who"><i></i><div><b>&nbsp;</b><small>&nbsp;</small></div></div><div class="bought"><i></i>&nbsp;</div><div class="bought">&nbsp;</div><div class="pnl">&nbsp;<small>&nbsp;</small></div></div>
     <div class="trader ghost" aria-hidden="true"><div class="who"><i></i><div><b>&nbsp;</b><small>&nbsp;</small></div></div><div class="bought"><i></i>&nbsp;</div><div class="bought">&nbsp;</div><div class="pnl">&nbsp;<small>&nbsp;</small></div></div>
-    <div class="predict ghost" aria-hidden="true"></div>
   </section>
+  <aside class="perps" aria-label="Perps traders">
+    <label>PERPS TRADERS · HYPERLIQUID</label>
+    <h3>TOP 7D PNL</h3>
+    <ol id="perps"></ol>
+    <div class="closes" id="perpsnote">&nbsp;</div>
+    <a href="https://pnl.meme/traders?source=perps" target="_blank" rel="noopener">EXPLORE THE PERPS LEADERBOARD ↗</a>
+  </aside>
+  </div>
 
   <main>
     <section class="window" aria-label="Coin">
@@ -261,6 +291,12 @@
         <div><b id="cwho"></b><span id="cwhat"></span></div>
         <button type="button" id="uncopy" aria-label="Stop copying">✕</button>
       </div>
+      <nav class="acts" id="acts" aria-label="What to do with this trader">
+        <b title="Copy their buy with the ticket below">COPY</b>
+        <a id="follow" target="_blank" rel="noopener" title="Follow this trader on pnl.meme">FOLLOW ↗</a>
+        <a href="https://pnl.meme/predict" target="_blank" rel="noopener" title="Call who wins on PNL Predict">PREDICT ↗</a>
+        <a href="https://pnl.meme/traders?source=perps" target="_blank" rel="noopener" title="The perps traders on pnl.meme">PERPS ↗</a>
+      </nav>
       <div class="sizes" role="group" aria-label="Size in SOL" id="sizes"></div>
       <div class="sides" role="group" aria-label="Side">
         <button class="side buy" id="buy" type="button" aria-pressed="true">BUY</button>
@@ -283,7 +319,7 @@ import { factCells, BLANK } from "/facts-view.js";
 const SIZES = ["0.1", "0.5", "1", "5"];
 const $ = (id) => document.getElementById(id);
 const urlMint = new URLSearchParams(location.search).get("mint");
-const state = { mint: urlMint, trader: null, traders: [], match: undefined, side: "buy", sol: "0.5", tf: "1h", coin: null, seq: 0, last: null };
+const state = { mint: urlMint, trader: null, traders: [], side: "buy", sol: "0.5", tf: "1h", coin: null, seq: 0, last: null };
 
 /**
  * Dollars. Small prices keep four significant figures in plain decimals (never exponent notation), trailing zeros kept;
@@ -361,14 +397,32 @@ async function loadBoard() {
   paintBoard(); draw(); paintTicket(); renderQuote();
 }
 
-async function loadPredict() {
-  const r = await fetch("/api/predict").catch(() => null);
-  state.match = r?.ok ? (await r.json()).match : null;
-  paintBoard();
+// ── the perps traders: the top of PNL's perps leaderboard, Hyperliquid accounts as PNL reads them ──
+const perpsGhosts = () => { $("perps").innerHTML = `<li aria-hidden="true"><div><span class="rk">&nbsp;</span><i></i><span class="nm"><b>&nbsp;</b><small>&nbsp;</small></span><span></span></div></li>`.repeat(5); };
+async function loadPerps() {
+  const r = await fetch("/api/perps").catch(() => null);
+  const d = r?.ok ? await r.json().catch(() => null) : null;
+  if (!d?.traders?.length) {
+    // a board already shown stays; with nothing shown, say so and point to the live board
+    if (!$("perps").querySelector("a")) { $("perps").innerHTML = ""; $("perpsnote").textContent = "The perps board could not be read just now. The live board is one tap away."; }
+    return;
+  }
+  $("perps").innerHTML = d.traders.map((t) => {
+    const p = t.position, side = p ? `<span class="${p.side === "LONG" ? "up" : "down"}">${esc(p.side)} ${esc(p.coin)}</span>` : "NO OPEN POSITION";
+    return `<li><a href="${esc(t.profile)}" target="_blank" rel="noopener" title="@${esc(t.handle)}: 7-day PnL as PNL read it ${when(t.pnlAt)}. Open their profile on pnl.meme">
+      <span class="rk">#${Number(t.rank)}</span>
+      ${t.face ? `<img src="${esc(t.face)}" alt="" referrerpolicy="no-referrer" loading="lazy" />` : `<img src="/logo.png" alt="" />`}
+      <span class="nm"><b>@${esc(t.handle)}</b><small><span class="v">${esc(t.venue.toUpperCase())} · </span>${side}</small></span>
+      <span class="pl ${tone(t.pnl7dUsd)}">${t.pnl7dUsd > 0 ? "+" : ""}${usd(t.pnl7dUsd)}<small>7D PNL</small></span>
+    </a></li>`;
+  }).join("");
+  const reads = d.traders.map((t) => Date.parse(t.pnlAt)), lo = Math.min(...reads), hi = Math.max(...reads);
+  const span = lo === hi ? when(new Date(lo).toISOString()) : `${when(new Date(lo).toISOString())} to ${when(new Date(hi).toISOString())}`;
+  $("perpsnote").textContent = `Ranked on PNL by 7-day profit. Figures as PNL read each Hyperliquid account, ${span}. Not CoinGecko data.`;
 }
 
 function paintBoard() {
-  // until the positions arrive the placeholder cards stay, so a Predict card that lands first moves nothing
+  // until the positions arrive the placeholder cards stay, so nothing under the board moves
   const ghosts = [...$("board").querySelectorAll(".trader.ghost")].map((g) => g.outerHTML).join("");
   const cards = !state.traders.length ? ghosts : state.traders.map((t) => `
     <button class="trader" type="button" data-id="${esc(t.id)}" aria-pressed="${t.id === state.trader && t.mint === state.mint}">
@@ -377,27 +431,7 @@ function paintBoard() {
       <div class="bought">PNL READ <b>${usd(t.valueUsdAtRead)}</b> · ${when(t.readAt)}</div>
       <div class="pnl ${tone(t.movePct)}">${pct(t.movePct)}<small>${whole(t.changeUsd)} since PNL's read, if still held</small></div>
     </button>`).join("");
-  const m = state.match;
-  const predict = m === undefined ? `<div class="predict ghost" aria-hidden="true"></div>` : m ? `
-    <div class="predict">
-      <label>PNL PREDICT · DEVNET TEST</label>
-      <h3>WHO EARNS MORE?</h3>
-      <div class="vs">
-        <div><img src="${esc(m.sides[0].face)}" alt="" referrerpolicy="no-referrer" /><span>@${esc(m.sides[0].handle)}</span></div>
-        <i>VS</i>
-        <div><img src="${esc(m.sides[1].face)}" alt="" referrerpolicy="no-referrer" /><span>@${esc(m.sides[1].handle)}</span></div>
-      </div>
-      <p>${esc(m.question)}</p>
-      <div class="closes">PICKS CLOSE ${when(m.closesAt).toUpperCase()}</div>
-      <a href="${esc(m.url)}" target="_blank" rel="noopener">CALL IT ON PNL PREDICT ↗</a>
-    </div>` : `
-    <div class="predict">
-      <label>PNL PREDICT</label>
-      <h3>WHO EARNS MORE?</h3>
-      <p>No trader head-to-head is open right now.</p>
-      <a href="https://pnl.meme/predict" target="_blank" rel="noopener">SEE PNL PREDICT ↗</a>
-    </div>`;
-  $("board").innerHTML = cards + predict;
+  $("board").innerHTML = cards;
   for (const el of $("board").querySelectorAll(".trader")) el.onclick = () => pick(state.traders.find((t) => t.id === el.dataset.id));
 }
 
@@ -462,9 +496,13 @@ function paintTicket() {
   const t = traderOf(), copying = !!t && state.side === "buy";
   $("thead").textContent = copying ? "COPY" : "TRADE";
   $("copying").classList.toggle("on", !!t);
+  $("acts").classList.toggle("on", !!t);
   if (t) {
     $("cface").src = face(t);
-    $("cwho").textContent = `@${t.handle} · #${t.rank} ${t.board}`;
+    // their trader profile on pnl.meme: a FOMO board trader's FOMO page, anyone else's LIVE page
+    const profile = `https://pnl.meme/${t.board === "FOMO" ? "fomo" : "live"}/${encodeURIComponent(t.handle)}`;
+    $("cwho").innerHTML = `<a href="${esc(profile)}" target="_blank" rel="noopener">@${esc(t.handle)} ↗</a> · #${Number(t.rank)} ${esc(t.board)}`;
+    $("follow").href = profile;
     $("cwhat").textContent = `held ${usd(t.valueUsdAtRead)} of $${t.coin} at PNL's read, ${when(t.readAt)}`;
   }
   $("golabel").textContent = copying ? "COPY ON" : "TRADE ON";
@@ -612,9 +650,10 @@ new ResizeObserver(() => draw()).observe($("chart"));
 paintTicket();
 if (state.mint) { load(); quote(); }
 loadBoard();
-loadPredict();
+perpsGhosts();
+loadPerps();
 setInterval(() => { if (!document.hidden) { load(); loadBoard(); } }, 30_000);
-setInterval(() => { if (!document.hidden) loadPredict(); }, 300_000);
+setInterval(() => { if (!document.hidden) loadPerps(); }, 120_000);
 setInterval(() => { if (!document.hidden) quote(); }, 15_000);
 </script>
 </body>

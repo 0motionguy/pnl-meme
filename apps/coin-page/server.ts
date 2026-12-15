@@ -5,8 +5,8 @@
  *
  * This file only serves `public/` and hands every /api/* request to app.ts, the same handler the Cloudflare Worker
  * (worker.ts) runs. What the page shows: the traders board (open positions of ranked PNL traders, marked to now by
- * CoinGecko), the coin's market and chart, a ticket that quotes 0.1 / 0.5 / 1 / 5 SOL with its risk line, and one live
- * PNL Predict head-to-head. Signing happens on pnl.meme with the viewer's own wallet; this page never builds or signs a
+ * CoinGecko), the coin's market and chart, a ticket that quotes 0.1 / 0.5 / 1 / 5 SOL with its risk line, and the top
+ * of PNL's perps leaderboard (Hyperliquid traders). Signing happens on pnl.meme with the viewer's own wallet; this page never builds or signs a
  * transaction.
  */
 import { createServer } from "node:http";

@@ -30,7 +30,7 @@ const CASE_COINS = [
   "9Pq7aLAbhDG2tTnS22cm6kuysZVcZpLFE368HWuypump", "DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP",
   "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM", "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx",
 ];
-const picked = pickPositions(feed.rows, { exclude: CASE_TRADERS, excludeMints: CASE_COINS, minValueUsd: 1_000, perCoin: 1, max: 8 });
+const picked = pickPositions(feed.rows, { exclude: CASE_TRADERS, excludeMints: CASE_COINS, minValueUsd: 1_000, perCoin: 1, max: 6 });
 console.log(`feed read ${feed.readAt}: ${feed.rows.length} traders, ${picked.length} positions picked`);
 
 const quotes = await core.quote("sol", picked.map((p) => p.mint));

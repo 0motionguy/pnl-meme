@@ -9,7 +9,7 @@
  *   GET /api/facts/:mint          one coin's holders (now and a week back), top-10 share, GeckoTerminal score, mint and
  *                                 freeze authorities and how its latest trades lean: CoinGecko's token info, holders
  *                                 chart and trades (the last two need a paid key; on a Demo key they answer null)
- *   GET /api/predict              one live trader head-to-head from PNL Predict
+ *   GET /api/perps                the top of PNL's perps leaderboard: Hyperliquid traders, their 7-day profit, open sides
  *
  * The page never sends a transaction from here: its buttons open the coin on pnl.meme, where the viewer's own wallet
  * signs.
@@ -17,7 +17,7 @@
 import { createMarketCore, isSolanaAddress, type CoingeckoPlan } from "@pnl/market-core";
 import { markPosition, type Position } from "./positions.ts";
 import { riskOf } from "./risk.ts";
-import { pickMatch, PREDICT_FEED, type PredictMarket } from "./predict.ts";
+import { pickPerps, PERPS_FEED, type PerpsRow } from "./perps.ts";
 
 export const SOL = "So11111111111111111111111111111111111111112";
 /** The ticket's sizes, in SOL: the only amounts the quote door accepts */
@@ -67,7 +67,7 @@ export function createApp(o: AppOptions): (req: Request) => Promise<Response> {
   const rpc = o.rpcUrl?.trim() || "https://api.mainnet-beta.solana.com";
   const core = createMarketCore({ coingecko: { apiKey: o.apiKey.trim(), plan } });
   const cached = {
-    board: memo<unknown>(15_000, now), coin: memo<unknown>(10_000, now), facts: memo<unknown>(60_000, now), predict: memo<unknown>(300_000, now),
+    board: memo<unknown>(15_000, now), coin: memo<unknown>(10_000, now), facts: memo<unknown>(60_000, now), perps: memo<unknown>(120_000, now),
   };
 
   /**
@@ -162,12 +162,12 @@ export function createApp(o: AppOptions): (req: Request) => Promise<Response> {
     return { ok: true as const, side, sol: solMoved, tokens, impactPct, venues, risk: riskOf({ sol: Number(sol), solUsd, impactPct, quote: coinQ, readAt: now() }) };
   }
 
-  /** One live head-to-head from PNL Predict, or null when none is open */
-  async function predict() {
-    const r = await fetch(PREDICT_FEED, { signal: AbortSignal.timeout(8_000), headers: { accept: "application/json" } });
-    if (!r.ok) throw new Error(`predict ${r.status}`);
-    const body = (await r.json()) as { markets?: PredictMarket[] };
-    return { match: pickMatch(Array.isArray(body.markets) ? body.markets : [], now()) };
+  /** The top five of PNL's perps leaderboard, as its public feed lists them now */
+  async function perps() {
+    const r = await fetch(PERPS_FEED, { signal: AbortSignal.timeout(8_000), headers: { accept: "application/json" } });
+    if (!r.ok) throw new Error(`perps ${r.status}`);
+    const body = (await r.json()) as { rows?: PerpsRow[] };
+    return { readAt: now(), window: "7d", traders: pickPerps(Array.isArray(body.rows) ? body.rows : [], 5) };
   }
 
   return async (req: Request): Promise<Response> => {
@@ -175,7 +175,7 @@ export function createApp(o: AppOptions): (req: Request) => Promise<Response> {
       const url = new URL(req.url);
       if (req.method !== "GET") return json(405, { error: "GET only" });
       if (url.pathname === "/api/traders") return json(200, await cached.board("board", traders), 15);
-      if (url.pathname === "/api/predict") return json(200, await cached.predict("predict", predict), 60);
+      if (url.pathname === "/api/perps") return json(200, await cached.perps("perps", perps), 60);
       const m = /^\/api\/(coin|ticket|facts)\/([^/]+)$/.exec(url.pathname);
       if (!m) return json(404, { error: "not found" });
       const mint = decodeURIComponent(m[2]!);
